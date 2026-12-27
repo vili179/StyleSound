@@ -1,0 +1,19 @@
+{
+  "colors": 188,
+  "correct": 176,
+  "hue_rule_correct": 157,
+  "misses": [
+    "blood orange -> red",
+    "bright orange -> red",
+    "dark grey -> black",
+    "deep brown -> black",
+    "deep purple -> black",
+    "lavender pink -> purple",
+    "lime yellow -> green",
+    "midnight blue -> black",
+    "mustard green -> yellow",
+    "neon yellow -> green",
+    "night blue -> black",
+    "violet red -> pink"
+  ]
+}

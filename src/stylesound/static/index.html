@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StyleSound</title>
+    <meta name="description" content="Songs that match the colours you are wearing." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23db7e25' d='M0 0h8v8H0z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="look" aria-label="Your outfit">
+        <h1>StyleSound</h1>
+        <div class="photo" id="photo">
+          <img id="full" alt="The chosen photo" />
+          <img id="clothes" alt="" />
+          <p id="busy" role="status" hidden>Finding the clothes</p>
+        </div>
+        <div class="pick">
+          <label class="upload" for="file">Use your photo</label>
+          <input id="file" type="file" accept="image/jpeg,image/png,image/webp" />
+          <div id="samples" class="samples" role="group" aria-label="Example photos"></div>
+        </div>
+        <p class="small">Photos are read in memory and never saved.</p>
+      </section>
+
+      <section class="result" aria-live="polite">
+        <p id="problem" role="alert" hidden></p>
+        <div id="outcome" hidden>
+          <h2 id="summary"></h2>
+          <div id="garments"></div>
+          <div class="genres" id="genres" role="group" aria-label="Genre"></div>
+          <div id="matches">
+            <ol id="songs" class="songs"></ol>
+            <div class="actions">
+              <button id="more" type="button">Show other songs</button>
+              <button id="blind" type="button">Take the blind test</button>
+            </div>
+          </div>
+          <div id="trial" hidden>
+            <h3>Which list suits this outfit better?</h3>
+            <p>
+              One list was matched to the colours. The other was picked at random from the same
+              genre. Listen before you choose.
+            </p>
+            <div class="sides">
+              <div>
+                <h4>List A</h4>
+                <ol id="side-a" class="songs"></ol>
+                <button type="button" data-choice="a">A suits it better</button>
+              </div>
+              <div>
+                <h4>List B</h4>
+                <ol id="side-b" class="songs"></ol>
+                <button type="button" data-choice="b">B suits it better</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" data-choice="same">No difference</button>
+              <button id="back" type="button">Back to the matches</button>
+            </div>
+            <p id="answer" role="status"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>
+        Music by independent artists on Jamendo, under Creative Commons licences. Song tags from
+        the MTG-Jamendo dataset (CC BY-NC-SA 4.0). Example photos from Unsplash.
+      </p>
+    </footer>
+  </body>
+</html>
