@@ -74,12 +74,12 @@ def request(connection: http.client.HTTPConnection, body: bytes, kind: str) -> i
     return response.status
 
 
-def load_test(model: Path, threads: int) -> dict[str, Any]:
-    """Send photos from several clients at once to one server process."""
+def load_test(threads: int, workers: int) -> dict[str, Any]:
+    """Send photos from several clients at once and time the answers."""
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "--factory", "stylesound.api:from_environment"]  # noqa: RUF005
-        + ["--port", str(PORT), "--log-level", "warning"],
-        env={**os.environ, "MODEL_PATH": str(model), "MODEL_THREADS": str(threads)},
+        + ["--port", str(PORT), "--log-level", "warning", "--workers", str(workers)],
+        env={**os.environ, "MODEL_THREADS": str(threads), "OPENBLAS_NUM_THREADS": "1"},
     )
     kind = "multipart/form-data; boundary=x"
     head = b'--x\r\nContent-Disposition: form-data; name="photo"; filename="p"\r\n\r\n'
@@ -114,8 +114,8 @@ def load_test(model: Path, threads: int) -> dict[str, Any]:
         server.terminate()
         server.wait()
     return {
-        "model": model.name,
-        "threads_per_request": threads,
+        "workers": workers,
+        "model_threads": threads,
         "requests": len(times),
         "failures": failures,
         "requests_per_second": round(len(times) / SECONDS, 1),
@@ -150,7 +150,7 @@ def main() -> None:
         "http_api": {
             "clients": CLIENTS,
             "seconds": SECONDS,
-            "rows": [load_test(m, t) for m in (MODEL, QUANTIZED) for t in (4, 2, 1)],
+            "rows": [load_test(t, w) for t, w in ((4, 1), (1, 1), (1, 4))],
         },
     }
     RESULT.write_text(json.dumps(report, indent=2) + "\n")

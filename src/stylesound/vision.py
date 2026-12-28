@@ -36,7 +36,7 @@ def argmax_at(scores: NDArray[np.float32], size: tuple[int, int]) -> LabelMap:
 class OnnxGarmentFinder:
     """GarmentNet on ONNX Runtime, so the service does not need PyTorch installed."""
 
-    def __init__(self, model_path: Path, threads: int = 2) -> None:
+    def __init__(self, model_path: Path, threads: int = 1) -> None:
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         # Idle worker threads otherwise spin and take CPU from requests in other threads.
