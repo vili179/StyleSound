@@ -3,8 +3,10 @@
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from PIL import Image
 
+from stylesound.api import create_app
 from stylesound.vision import GARMENTS, OnnxExtrasFinder, OnnxGarmentFinder
 
 MODELS = Path("models")
@@ -29,3 +31,13 @@ def test_accessories_are_found(sample: str, worn: str) -> None:
     found = OnnxExtrasFinder(MODELS / "extras.onnx").find(image).accessories
     assert worn in found
     assert all(mask.shape == (image.height, image.width) for mask in found.values())
+
+
+def test_clear_glasses_get_no_color() -> None:
+    """Behind clear lenses is skin, which the page once reported as pink glasses."""
+    photo = Path("src/stylesound/static/samples/blue-suit.jpg")
+    extras = OnnxExtrasFinder(MODELS / "extras.onnx")
+    assert "glasses" in extras.find(Image.open(photo).convert("RGB")).accessories
+    app = create_app("", OnnxGarmentFinder(MODELS / "garments.onnx"), extras)
+    body = TestClient(app).post("/api/outfits", files={"photo": photo.read_bytes()}).json()
+    assert "glasses" not in {item["kind"] for item in body["accessories"]}

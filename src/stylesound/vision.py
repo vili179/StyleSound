@@ -95,7 +95,7 @@ class ExtrasFinder(Protocol):
 
 
 def _enlarge(mask: NDArray[np.bool_], size: tuple[int, int]) -> NDArray[np.bool_]:
-    """Good enough for a main colour, and much cheaper than scaling every class score."""
+    """Good enough for a main color, and much cheaper than scaling every class score."""
     return np.asarray(Image.fromarray(mask).resize(size, Image.Resampling.NEAREST))
 
 

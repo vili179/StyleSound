@@ -19,7 +19,7 @@ class Song:
     artist: str
     year: int | None
     license: str | None
-    """Creative Commons licence, for independent songs only."""
+    """Creative Commons license, for independent songs only."""
     tags: list[str]
     genres: list[str]
     mood: Mood

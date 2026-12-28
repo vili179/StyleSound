@@ -51,14 +51,6 @@ async function send(method, path, body) {
   }
 }
 
-/** Light the page with the photo's own colours: a few pixels of it, stretched and blurred. */
-function shine() {
-  const { width, height } = $('light');
-  $('light').getContext('2d').drawImage($('photo'), 0, 0, width, height);
-}
-$('photo').addEventListener('load', shine);
-if ($('photo').complete) shine();
-
 function show(id) {
   for (const screen of document.querySelectorAll('main')) screen.hidden = screen.id !== id;
 }

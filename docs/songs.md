@@ -9,7 +9,7 @@ checked against its own documents on December 27, 2026.
 | [YouTube embedded player](https://developers.google.com/youtube/terms/required-minimum-functionality) | Yes, to play well-known songs | Free, no login, full songs. The player has to be visible and at least 200 by 200 pixels, so it opens under the song instead of hiding behind a custom button. |
 | [MTG-Jamendo](https://github.com/MTG/mtg-jamendo-dataset) | Yes, for new artists and the blind test | 10,292 usable songs with mood tags. Creative Commons, so the blind test may play excerpts. |
 | Search links to Spotify, Apple Music and YouTube Music | Yes | A plain link needs no agreement and opens the listener's own app. |
-| [Spotify Web API](https://developer.spotify.com/policy) | No | The policy forbids analysing Spotify content and building games on it. |
+| [Spotify Web API](https://developer.spotify.com/policy) | No | The policy forbids analyzing Spotify content and building games on it. |
 | [Spotify embeds](https://developer.spotify.com/documentation/embeds/terms) | No | Allowed on a non-commercial page, but adds nothing over YouTube here, where songs play without an account. |
 | [Apple Music previews](https://performance-partners.apple.com/search-api) | No | Previews may only promote the store. [Developers asking about other uses](https://developer.apple.com/forums/thread/836910) have no answer from Apple. |
 | [Deezer API](https://developers.deezer.com/guidelines) | No | 30-second previews exist, but the published pages do not say that a site like this may use them. |

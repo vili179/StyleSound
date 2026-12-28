@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>My outfits - StyleSound</title>
+    <title>Saved outfits - StyleSound</title>
     <link rel="icon" href="icon.svg" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,22 +14,19 @@
     <script type="module" src="mine.js"></script>
   </head>
   <body class="mine">
-    <div class="light"></div>
     <header>
-      <h1>My outfits</h1>
-      <a class="pill glass" href="./">New match</a>
+      <h1>Saved outfits</h1>
+      <a href="./">Back to StyleSound</a>
     </header>
     <p id="empty" hidden>
-      Nothing here yet. <a href="./">Match an outfit</a>, choose a song for it, and add it from the
-      story card.
+      Nothing saved yet. <a href="./">Find a song for an outfit</a>, tap "Make a story", then "Add to
+      saved outfits".
     </p>
     <div id="months"></div>
-    <p class="small note">
-      Everything here is saved in this browser only. Clearing your browser data removes it.
-    </p>
+    <p class="small">These are only in this browser. If you clear its data, they're gone.</p>
     <dialog id="card" aria-labelledby="card-title">
-      <h3 id="card-title">Your month</h3>
-      <canvas id="canvas" width="1080" height="1920" role="img" aria-label="Month card"></canvas>
+      <h2 id="card-title">Your month</h2>
+      <canvas id="canvas" width="1080" height="1920" role="img" aria-label="Month picture"></canvas>
       <div class="actions">
         <button id="send" class="solid" type="button">Share or save</button>
         <button id="close" type="button">Close</button>

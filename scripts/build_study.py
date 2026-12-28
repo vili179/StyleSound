@@ -31,7 +31,7 @@ CLIP_SECONDS = 15
 MIN_SONGS = 40
 PACKAGE = Path("src/stylesound")
 STUDY = PACKAGE / "static/study"
-# "nd" licences forbid excerpts.
+# "nd" licenses forbid excerpts.
 LICENSES = {"by", "by-sa", "by-nc", "by-nc-sa"}
 
 

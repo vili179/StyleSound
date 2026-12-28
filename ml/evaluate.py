@@ -4,7 +4,7 @@
 
 Uses the Fashionpedia validation split, which training never reads. The first 200 photos
 (dev) were used to make choices; the other 958 (test) only to report results.
-The photos carry their own licences, so the repository holds only the results.
+The photos carry their own licenses, so the repository holds only the results.
 """
 
 import argparse
@@ -42,9 +42,9 @@ METHODS = ("fine_tuned", "pretrained", "center_crop", "whole_photo")
 class Scored:
     iou: float
     color: str | None
-    """Name of the main colour, or None when too little clothing was found."""
+    """Name of the main color, or None when too little clothing was found."""
     color_error: float | None
-    """Lab distance from the main colour inside the human outline."""
+    """Lab distance from the main color inside the human outline."""
 
 
 @dataclass(frozen=True)

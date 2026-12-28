@@ -1,4 +1,4 @@
-"""Score the colour names against survey colours that were not used to build them."""
+"""Score the color names against survey colors that were not used to build them."""
 
 import colorsys
 import json
