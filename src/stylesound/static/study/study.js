@@ -95,11 +95,22 @@ async function load(round) {
 function play(side) {
   // No waiting here: phones allow sound only while they are still handling the tap.
   playing = side;
-  for (const node of sides) {
-    node.style.setProperty('--played', 0);
-    node.classList.toggle('playing', node.dataset.side === side);
-  }
+  for (const node of sides) node.style.setProperty('--played', 0);
+  label();
   start(current.ready?.[side] ?? new URL(current[side], location.href).href);
+}
+
+// The song that is playing is also the one a second tap picks, once both were heard.
+function label() {
+  const choosing = heard.size === 2 && !saving;
+  for (const node of sides) {
+    const active = node.dataset.side === playing;
+    node.classList.toggle('playing', active);
+    node.classList.toggle('ready', active && choosing);
+    const text = active ? (choosing ? 'Tap to pick' : 'Playing') : 'Tap to play';
+    // Rewriting the same text would make a screen reader repeat it.
+    if (node.lastChild.textContent !== text) node.lastChild.textContent = text;
+  }
 }
 
 let watch = 0;
@@ -148,7 +159,7 @@ function next() {
   $('photo').alt = 'The outfit to match';
   $('count').textContent = `Outfit ${at + 1} of ${rounds.length}`;
   $('ask').textContent = 'Listen to both';
-  for (const node of sides) node.querySelector('.pick').disabled = true;
+  for (const node of sides) node.disabled = false;
   show('round');
   play('a');
   if (rounds[at + 1]) load(rounds[at + 1]);
@@ -166,7 +177,7 @@ player.addEventListener('timeupdate', () => {
   heard.add(playing);
   if (heard.size === 2 && !saving) {
     $('ask').textContent = 'Which one fits better?';
-    for (const node of sides) node.querySelector('.pick').disabled = false;
+    label();
   }
 });
 player.addEventListener('error', stuck);
@@ -174,19 +185,24 @@ player.addEventListener('ended', () => {
   if (playing === 'a' && !heard.has('b')) play('b');
 });
 
+async function pick(side) {
+  saving = true;
+  for (const node of sides) node.disabled = true;
+  try {
+    await send('PUT', `../api/study/${me}/${current.place}`, { choice: side });
+    current.answered = true;
+    next();
+  } catch {
+    fail(OFFLINE);
+  }
+}
+
 for (const node of sides) {
   const { side } = node.dataset;
-  node.querySelector('.play').addEventListener('click', () => play(side));
-  node.querySelector('.pick').addEventListener('click', async () => {
-    saving = true;
-    for (const other of sides) other.querySelector('.pick').disabled = true;
-    try {
-      await send('PUT', `../api/study/${me}/${current.place}`, { choice: side });
-      current.answered = true;
-      next();
-    } catch {
-      fail(OFFLINE);
-    }
+  node.addEventListener('click', () => {
+    if (node.classList.contains('ready')) pick(side);
+    // A second tap on a song that is still playing must not start it over.
+    else if (side !== playing || player.paused) play(side);
   });
 }
 

@@ -103,22 +103,25 @@ a:focus-visible {
   grid-column: 1 / -1;
   margin-top: 10px;
 }
-.play {
+.song {
   position: relative;
-  display: block;
-  width: 100%;
-  height: 76px;
+  height: 112px;
   overflow: hidden;
   background: #ececec;
   color: var(--ink);
 }
-.play b {
+.song b,
+.song span {
   position: relative;
+  display: block;
+}
+.song b {
   font-family: 'Funnel Display', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 30px;
+  font-size: 34px;
+  line-height: 1.2;
 }
 /* Fills from the left while the clip plays. */
-.play::before {
+.song::before {
   position: absolute;
   inset: 0;
   background: #b4ccff;
@@ -129,16 +132,12 @@ a:focus-visible {
 .playing {
   transition: --played 0.25s linear;
 }
-.pick {
-  width: 100%;
-  min-height: 54px;
-  margin-top: 8px;
+.ready {
+  background: #444;
+  color: #fff;
 }
-.pick:disabled {
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #ccc;
-  color: var(--quiet);
-  cursor: default;
+.ready::before {
+  background: var(--ink);
 }
 #problem {
   position: fixed;

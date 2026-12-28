@@ -101,4 +101,6 @@ does not vote; later checks open the page with `?check`, which uses an id that i
 
 ## Changes since the repair
 
-None.
+- After voting closed: the page went from four buttons to two. A tester pointed out that Play A, Play
+  B, Pick A and Pick B are "4 buttons for 2 choices". A tap now plays a song, and a second tap picks
+  it. Every counted vote was made on the four-button page.

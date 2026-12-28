@@ -14,8 +14,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700&family=Funnel+Sans:wght@400;600&display=swap"
     />
-    <link rel="stylesheet" href="study.css" />
-    <script type="module" src="study.js?v=2"></script>
+    <link rel="stylesheet" href="study.css?v=3" />
+    <script type="module" src="study.js?v=3"></script>
   </head>
   <body>
     <img id="photo" src="photos/pink-coat.jpg" alt="" />
@@ -24,21 +24,15 @@
       <h1>Which song fits the outfit?</h1>
       <p>5 outfits, 2 songs each. Listen to both and pick one. Takes about 2 minutes, sound on.</p>
       <button id="start" class="wide" type="button">Start</button>
-      <p class="small">No sound? Turn off silent mode.</p>
+      <p class="small">No sound? Turn off silent mode.<br />Voting closed on December 31, 2026. You can still try it.</p>
     </main>
 
     <main id="round" hidden>
       <p id="count" class="small"></p>
       <h2 id="ask" role="status">Listen to both</h2>
       <div class="sides">
-        <section data-side="a">
-          <button class="play" type="button" aria-label="Play song A"><b>A</b></button>
-          <button class="pick" type="button">Pick A</button>
-        </section>
-        <section data-side="b">
-          <button class="play" type="button" aria-label="Play song B"><b>B</b></button>
-          <button class="pick" type="button">Pick B</button>
-        </section>
+        <button class="song" type="button" data-side="a"><b>A</b><span></span></button>
+        <button class="song" type="button" data-side="b"><b>B</b><span></span></button>
       </div>
       <p id="neither" class="small">Like neither? Pick the closer fit.</p>
     </main>

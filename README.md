@@ -107,6 +107,20 @@ The accuracy table could not show this, because it counted whether glasses were 
 their color separately, at 82%. Light-colored glasses are now left out, and
 `test_clear_glasses_get_no_color` runs both real models on that photo.
 
+**The blind test was silent on phones.** It worked on every computer I had tried. The production image
+did not know the file type of `.m4a`, so the clips went out without one and phones would not play
+them. A tester's message found it in minutes. `test_clips_are_served_as_audio` now covers it.
+
+## What testers changed
+
+| What they said | What changed |
+| --- | --- |
+| The background's color ends up in the outfit | [Light correction, and only confident pixels count](docs/evaluation.md) |
+| "4 buttons for 2 choices" on the voting page | Two buttons: tap to play, tap again to pick |
+| Same problem on the main page, found while checking for it | One choice in view; genre, indie songs and artists sit under "More options" |
+
+Whether the new layouts are easier has not been measured.
+
 ## History
 
 The idea and the first prototype were the work of a team of four students, with Vili as project
