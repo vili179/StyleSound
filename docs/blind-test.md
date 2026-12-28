@@ -1,6 +1,6 @@
 # Blind test: do matched songs fit better than random ones?
 
-Written before the first vote. Anything changed later is listed at the end with its date.
+Written before the first counted vote. Anything changed later is listed at the end with its date.
 
 ## Question
 
@@ -23,9 +23,14 @@ It takes about two minutes.
 - **Outfits:** ten styled photos in a real place, the kind people post with music. Five show
   menswear and five womenswear, across tailoring, sporty and casual. Chosen by hand for a
   spread of colors before any songs were drawn.
-- **Songs:** 766 tracks from the MTG-Jamendo dataset. These are the tracks in 12 of its 100
-  audio folders (folders drawn at random) that StyleSound can place and whose license allows
-  excerpts. Independent music, so few voters will know a song already.
+- **Songs:** 444 calmer tracks from the MTG-Jamendo dataset, by independent artists, so few voters
+  will know a song already. 766 tracks in 12 of its 100 audio folders (folders drawn at random)
+  can be placed by StyleSound and have a license that allows excerpts. Two rules then removed the
+  noisy ones, before any pair was drawn:
+  1. every track tagged metal, heavy metal, hard, hard rock, punk rock, grunge, industrial,
+     dubstep, drum and bass, or experimental;
+  2. of the rest, the third with the largest share of sound energy above 2 kHz in the clip,
+     where distortion and cymbals sit.
 - **Pairs:** three per outfit, each in a different genre drawn at random from the genres with at
   least 40 songs. The matched song is what the app's own search returns. The other is a random
   song of the same genre by a different artist. No song appears twice.
@@ -34,7 +39,7 @@ It takes about two minutes.
   random for each voter and stored on the server.
 
 `scripts/build_study.py` made the selection with a fixed seed. No song was swapped
-afterwards. The result is in `src/stylesound/study.json`.
+by hand afterwards. The result is in `src/stylesound/study.json`.
 
 ## How the votes are read
 
@@ -54,11 +59,28 @@ afterwards. The result is in `src/stylesound/study.json`.
 - With 30 voters the interval is roughly 8 points wide on each side, so a small effect would be
   missed. With 20 it is about 10.
 - One browser is one voter.
-- The songs come from a pool of 766 and not the full catalog, so matches are looser here than
+- The songs come from a pool of 444 and not the full catalog, so matches are looser here than
   in the app.
+- Noisy songs are left out, so the result is about calmer music. Hip-hop has too few songs left
+  to take part.
 - It tests songs by independent artists. The well-known songs in the app got their mood tags in
   a different way and are not covered.
 
-## Changes after the first vote
+- There is no "neither" button. A voter who likes neither song still picks one, so the result says
+  which song fits better, not that either one fits well.
+
+## Restarted on December 27, 2026
+
+The first edition was open for a few hours and got 5 votes from one person. The test was then
+restarted with new pairs, for two reasons:
+
+- Some songs were noisy enough to be unpleasant whatever the outfit. The rules above remove them for
+  matched and random songs alike.
+- Voters did not know what to do when both songs sound wrong. The page now says "Like neither? Pick
+  the closer fit."
+
+The 5 votes stay in the database but are not counted. Nobody had looked at which songs they went to.
+
+## Changes since the restart
 
 None.

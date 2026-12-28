@@ -12,9 +12,12 @@ let playing = null;
 let heard = new Set();
 let saving = false;
 
+// A new edition of the test gives everyone a new id, so earlier votes stay stored untouched.
+const EDITION = 'voter-2';
+
 function voter() {
   try {
-    const saved = localStorage.getItem('voter');
+    const saved = localStorage.getItem(EDITION);
     if (saved) return saved;
   } catch {
     // Private windows can refuse storage; the test then works for this visit only.
@@ -25,7 +28,7 @@ function voter() {
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
   const id = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   try {
-    localStorage.setItem('voter', id);
+    localStorage.setItem(EDITION, id);
   } catch {
     // See above.
   }

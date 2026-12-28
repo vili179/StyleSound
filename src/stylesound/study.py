@@ -1,6 +1,6 @@
 """The blind test: does a matched song suit an outfit better than a random one?
 
-The outfits, songs and clips were fixed by scripts/build_study.py before the first vote.
+The outfits, songs and clips were fixed by scripts/build_study.py before the first counted vote.
 docs/blind-test.md holds the design and how the votes are read.
 """
 
