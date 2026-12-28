@@ -51,6 +51,14 @@ async function send(method, path, body) {
   }
 }
 
+/** Light the page with the photo's own colours: a few pixels of it, stretched and blurred. */
+function shine() {
+  const { width, height } = $('light');
+  $('light').getContext('2d').drawImage($('photo'), 0, 0, width, height);
+}
+$('photo').addEventListener('load', shine);
+if ($('photo').complete) shine();
+
 function show(id) {
   for (const screen of document.querySelectorAll('main')) screen.hidden = screen.id !== id;
 }
@@ -81,7 +89,10 @@ async function play(side) {
   const source = await load(round)[side];
   if (round !== current) return;
   playing = side;
-  for (const node of sides) node.querySelector('i').style.transform = 'scaleX(0)';
+  for (const node of sides) {
+    node.style.setProperty('--played', 0);
+    node.classList.toggle('playing', node.dataset.side === side);
+  }
   player.src = source;
   await player.play().catch(() => {
     // Blocked or interrupted: the visitor can still tap A or B.
@@ -110,8 +121,7 @@ function next() {
 
 player.addEventListener('timeupdate', () => {
   if (!playing || !player.duration) return;
-  section(playing).querySelector('i').style.transform =
-    `scaleX(${player.currentTime / player.duration})`;
+  section(playing).style.setProperty('--played', player.currentTime / player.duration);
   if (player.currentTime < 3) return;
   heard.add(playing);
   if (heard.size === 2 && !saving) {

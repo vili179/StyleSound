@@ -1,4 +1,4 @@
-import { $, drawMonthCard, element, sharePicture } from './shared.js';
+import { $, drawMonthCard, drops, element, feeling, light, sharePicture } from './shared.js';
 import { list, remove } from './store.js';
 
 const MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
@@ -32,7 +32,7 @@ function summarize(outfits) {
   const top = palette.slice(0, 2).map((color) => color.name);
   const [mood] = ranked(outfits.flatMap((outfit) => outfit.words));
   const count = outfits.length === 1 ? '1 outfit' : `${outfits.length} outfits`;
-  return { palette, line: `${count}, mostly ${top.join(' and ')}. The mood was ${mood}.` };
+  return { palette, line: `${count}, mostly ${top.join(' and ')}. The mood was ${feeling(mood)}.` };
 }
 
 function outfitTile(outfit) {
@@ -63,16 +63,7 @@ function outfitTile(outfit) {
 
 function monthSection(title, outfits) {
   const { palette, line } = summarize(outfits);
-  const bar = element(
-    'div',
-    { className: 'bar' },
-    ...palette.map((color) => {
-      const block = element('span', { title: color.name });
-      block.style.cssText = `flex:${color.share};background:${color.hex}`;
-      return block;
-    }),
-  );
-  const share = element('button', { type: 'button', textContent: 'Make a card of this month' });
+  const share = element('button', { type: 'button', textContent: 'Share this month', className: 'solid' });
   share.addEventListener('click', async () => {
     const songs = [...new Map(outfits.map(({ song }) => [song.id, song])).values()];
     cardName = `stylesound ${title}`.toLowerCase().replaceAll(' ', '-');
@@ -87,10 +78,10 @@ function monthSection(title, outfits) {
   });
   return element(
     'section',
-    {},
+    { className: 'glass' },
     element('h2', { textContent: title }),
     element('p', { textContent: line }),
-    bar,
+    drops(palette),
     share,
     element('ul', { className: 'outfits' }, ...outfits.map(outfitTile)),
   );
@@ -103,6 +94,7 @@ async function draw() {
     const title = MONTH.format(outfit.savedAt);
     months.set(title, [...(months.get(title) ?? []), outfit]);
   }
+  if (saved.length) light(monthPalette([...months.values()][0]));
   $('empty').hidden = saved.length > 0;
   $('months').replaceChildren(...[...months].map(([title, outfits]) => monthSection(title, outfits)));
 }
