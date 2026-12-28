@@ -48,6 +48,22 @@ or "Night out". Songs with that vibe come first, still ordered by how well their
 A vibe is asked for and not guessed. The scarf detector was not accurate enough to ship
 (see [evaluation.md](evaluation.md)), and a photo rarely shows the weather or the plan for the day.
 
+## Your artists
+
+A person can ask for more of an artist or for none of them. "Never" removes every song they are
+credited on. "More" does not override the outfit: such a song counts as 0.4 closer on a mood scale
+that runs from -1 to 1, and songs in the same genres as 0.2 closer. Both numbers are my choice.
+
+The list can also be read from a screenshot of a year-end recap. Reading it on the server would
+mean receiving a picture people may not want to share, so
+[Tesseract.js](https://github.com/naptha/tesseract.js) reads it in the browser and only names the
+app knows are kept. On six recap cards I drew for a first check it found all 30 names and added
+no wrong ones. Real cards have more playful lettering and are [not measured].
+
+It works without a Spotify login, and for other services too.
+
+The lists are never used in the blind test.
+
 ## Where a song starts
 
 A story uses about 15 seconds, so the video starts a third of the way in, where a pop song has

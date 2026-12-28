@@ -1,6 +1,7 @@
 from typing import Any
 
 import psycopg
+import pytest
 
 from stylesound import songs
 from stylesound.mood import TAG_MOODS, Mood
@@ -67,3 +68,34 @@ def test_songs_for_the_vibe_come_first_and_the_rest_fill_the_list(connection: Da
     found = songs.match(connection, HAPPY, "Pop", False, vibe="Cold day")
     assert found[0].id == "jamendo:5"
     assert len(found) == 5
+
+
+@pytest.mark.parametrize(
+    ("artist", "names"),
+    [
+        ("SZA", ["SZA"]),
+        ("Kendrick Lamar, SZA", ["Kendrick Lamar", "SZA"]),
+        ("Tyler, The Creator ft. Kali Uchis", ["Tyler, The Creator", "Kali Uchis"]),
+        ("Earth, Wind & Fire", ["Earth, Wind & Fire"]),
+        ("Ludovico Einaudi, played by Rousseau", ["Ludovico Einaudi", "Rousseau"]),
+    ],
+)
+def test_credits_are_split_into_names(artist: str, names: list[str]) -> None:
+    assert songs.credited(artist) == names
+
+
+def test_a_blocked_artist_never_plays(connection: Database) -> None:
+    connection.execute("UPDATE tracks SET artists = '{Lou, Mia}' WHERE id = 'youtube:hit'")
+    assert songs.match(connection, HAPPY, None, True, never=["Mia"]) == []
+    found = songs.match(connection, HAPPY, "Pop", False, count=20, never=["Ana"])
+    assert found
+    assert "Ana" not in {song.artist for song in found}
+
+
+def test_taste_decides_between_songs_that_fit(connection: Database) -> None:
+    connection.execute("UPDATE tracks SET artists = array[artist] WHERE NOT known")
+    first = songs.match(connection, HAPPY, "Pop", False, more=["Gus"], seed=1)
+    assert first[0].artist != "Gus"  # Energetic, too far from happy.
+    party = Mood(0.6, 0.5)
+    assert songs.match(connection, party, "Pop", False)[0].artist != "Gus"
+    assert songs.match(connection, party, "Pop", False, more=["Gus"])[0].artist == "Gus"

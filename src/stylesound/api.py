@@ -76,6 +76,8 @@ class LimitBody:
 # Lab lightness. Through clear lenses the "color of the glasses" is the color of the face.
 _CLEAR_LENSES = 45
 
+# A list of artists the person wants more or none of.
+Names = Annotated[list[Annotated[str, Field(max_length=100)]], Query(max_length=40)]
 Unit = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
 
 
@@ -129,17 +131,20 @@ class SongBody(BaseModel):
     license: str | None = Field(description="Creative Commons license of an independent song")
     comparison: str = Field(description="How the song's mood sits next to the outfit's")
     vibe: str | None = Field(description="The requested vibe, when the song has it")
+    artists: list[str]
+    liked: list[str] = Field(description="Credited artists the person asked for more of")
     start: int | None = Field(description="Second of the video to start at")
     video: str | None = Field(description="YouTube video id, for the official embedded player")
     url: str
 
     @classmethod
-    def of(cls, song: songs.Song, outfit: Mood, vibe: str | None) -> "SongBody":
+    def of(cls, song: songs.Song, outfit: Mood, vibe: str | None, more: list[str]) -> "SongBody":
         source, key = song.id.split(":", 1)
         video = key if source == "youtube" else None
         return cls(
             **{name: getattr(song, name) for name in cls.model_fields if hasattr(song, name)},
             comparison=compare(song.mood, outfit),
+            liked=[name for name in song.artists if name in more],
             vibe=vibe if vibe in song.vibes else None,
             video=video,
             url=f"https://www.youtube.com/watch?v={key}"
@@ -259,6 +264,10 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
             vibes=list(VIBES),
         )
 
+    @app.get("/api/artists")
+    def artists(database: Database) -> list[str]:
+        return songs.artists(database)
+
     # Plain functions, not coroutines: FastAPI runs them in threads, so a slow photo or
     # query does not hold up other requests.
     @app.post("/api/outfits")
@@ -303,6 +312,8 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
         known: bool = True,
         genre: str | None = None,
         vibe: str | None = None,
+        more: Names = [],  # noqa: B006
+        never: Names = [],  # noqa: B006
         seed: Annotated[int, Query(ge=0, lt=2**31)] = 0,
     ) -> list[SongBody]:
         _check_genre(genre)
@@ -310,8 +321,10 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
             raise HTTPException(422, f"Unknown vibe. Choose one of: {', '.join(VIBES)}")
         mood = Mood(valence, arousal)
         return [
-            SongBody.of(song, mood, vibe)
-            for song in songs.match(database, mood, genre, known, seed=seed, vibe=vibe)
+            SongBody.of(song, mood, vibe, more)
+            for song in songs.match(
+                database, mood, genre, known, seed=seed, vibe=vibe, more=more, never=never
+            )
         ]
 
     @app.post("/api/study")

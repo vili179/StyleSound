@@ -60,6 +60,7 @@
               <select id="genre"></select>
             </label>
           </div>
+          <button id="artists" class="link" type="button">Pick or block artists</button>
           <button id="soft" class="link" type="button" aria-pressed="false" hidden>
             That looks like a knit. Want softer songs?
           </button>
@@ -79,6 +80,27 @@
         </footer>
       </section>
     </main>
+
+    <dialog id="taste" aria-labelledby="taste-title">
+      <h2 id="taste-title">Your artists</h2>
+      <form id="add">
+        <input id="artist" list="known" autocomplete="off" aria-label="Artist" placeholder="Artist" />
+        <datalist id="known"></datalist>
+        <div class="actions">
+          <button class="solid" type="submit" value="more">More of them</button>
+          <button type="submit" value="never">Never play</button>
+        </div>
+      </form>
+      <p id="taste-note" class="small" role="status"></p>
+      <div id="lists"></div>
+      <label class="link" for="recap">Read them from a screenshot of your top artists</label>
+      <input id="recap" class="unseen" type="file" accept="image/*" />
+      <p class="small">
+        The screenshot stays on your device. The list is saved in this browser and only used to pick
+        songs.
+      </p>
+      <button id="done" type="button">Done</button>
+    </dialog>
 
     <dialog id="card" aria-labelledby="card-title">
       <h2 id="card-title">Your story</h2>

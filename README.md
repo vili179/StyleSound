@@ -9,7 +9,8 @@ StyleSound finds the clothes, reads their colors and suggests five songs with th
 
 Tap a song and it goes on the photo like an Instagram music sticker, ready to share as a story. It
 also reads the colors of hats, bags and shoes, offers softer songs when you wear a knit, and keeps
-past outfits in your own browser.
+past outfits in your own browser. You can pick a vibe such as "Cold day", ask for more of an artist or
+block one.
 
 | Measured | Result | Run it again |
 | --- | --- | --- |

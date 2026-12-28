@@ -170,7 +170,8 @@ a {
   height: 100%;
   object-fit: cover;
 }
-#file {
+#file,
+.unseen {
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -294,6 +295,46 @@ dd i {
   background: #fff;
   color: var(--ink);
   font: inherit;
+}
+#artists {
+  margin-bottom: 8px;
+}
+#taste input[list] {
+  width: 100%;
+  min-height: 44px;
+  margin: 12px 0;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  font: inherit;
+}
+#taste label.link {
+  display: inline-block;
+  padding: 10px 0;
+  cursor: pointer;
+}
+#taste:has(.unseen:focus-visible) label.link {
+  outline: 3px solid #1747e0;
+}
+#lists p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+#lists b {
+  width: 100%;
+}
+/* The cross says that a tap removes the name. */
+#lists button::after {
+  margin-left: 8px;
+  color: var(--quiet);
+  content: '\00d7';
+}
+.block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 .songs {
   margin: 0 0 16px;

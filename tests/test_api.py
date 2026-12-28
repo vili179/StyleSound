@@ -70,7 +70,14 @@ def test_songs_link_to_their_source(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    "bad", [{"valence": 2}, {"valence": "nan"}, {"genre": "Polka"}, {"vibe": "Meh"}]
+    "bad",
+    [
+        {"valence": 2},
+        {"valence": "nan"},
+        {"genre": "Polka"},
+        {"vibe": "Meh"},
+        {"never": ["x"] * 41},
+    ],
 )
 def test_bad_song_requests_are_refused(client: TestClient, bad: dict[str, object]) -> None:
     assert client.get("/api/songs", params={**MOOD, **bad}).status_code == 422
