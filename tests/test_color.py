@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from stylesound.color import COLOR_NAMES, hex_to_lab, lab_to_hex, name_color
+from stylesound.color import COLOR_NAMES, hex_to_lab, lab_to_hex, name_color, shown_name
 
 
 @pytest.mark.parametrize(
@@ -47,3 +47,10 @@ def test_every_color_gets_a_known_name() -> None:
     rng = np.random.default_rng(0)
     for lab in rng.uniform([0, -100, -100], [100, 100, 100], (300, 3)):
         assert name_color(lab) in COLOR_NAMES
+
+
+@pytest.mark.parametrize(
+    ("value", "name"), [("#f5e6d8", "beige"), ("#d8c3a5", "beige"), ("#a0a4a8", "gray")]
+)
+def test_warm_light_grays_are_shown_as_beige(value: str, name: str) -> None:
+    assert shown_name(hex_to_lab(value)) == name

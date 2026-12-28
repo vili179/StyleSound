@@ -22,9 +22,9 @@ It takes about two minutes.
 
 - **Outfits:** ten styled photos in a real place, the kind people post with music. Five show
   menswear and five womenswear, across tailoring, sporty and casual. Chosen by hand for a
-  spread of colours before any songs were drawn.
+  spread of colors before any songs were drawn.
 - **Songs:** 766 tracks from the MTG-Jamendo dataset. These are the tracks in 12 of its 100
-  audio folders (folders drawn at random) that StyleSound can place and whose licence allows
+  audio folders (folders drawn at random) that StyleSound can place and whose license allows
   excerpts. Independent music, so few voters will know a song already.
 - **Pairs:** three per outfit, each in a different genre drawn at random from the genres with at
   least 40 songs. The matched song is what the app's own search returns. The other is a random
@@ -54,7 +54,7 @@ afterwards. The result is in `src/stylesound/study.json`.
 - With 30 voters the interval is roughly 8 points wide on each side, so a small effect would be
   missed. With 20 it is about 10.
 - One browser is one voter.
-- The songs come from a pool of 766 and not the full catalogue, so matches are looser here than
+- The songs come from a pool of 766 and not the full catalog, so matches are looser here than
   in the app.
 - It tests songs by independent artists. The well-known songs in the app got their mood tags in
   a different way and are not covered.

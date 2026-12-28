@@ -26,7 +26,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from . import songs, study
-from .color import ColorName, lab_to_hex, name_color
+from .color import lab_to_hex, shown_name
 from .genres import GENRES
 from .mood import Mood, compare, describe
 from .outfit import MAX_SIDE, NoClothesFoundError, analyze, garment_palettes, shrink
@@ -71,7 +71,7 @@ class LimitBody:
         await self._app(scope, receive, send)
 
 
-# Lab lightness. Through clear lenses the "colour of the glasses" is the colour of the face.
+# Lab lightness. Through clear lenses the "color of the glasses" is the color of the face.
 _CLEAR_LENSES = 45
 
 Unit = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
@@ -87,13 +87,13 @@ class MoodBody(BaseModel):
 
 class SwatchBody(BaseModel):
     hex: str
-    name: ColorName
+    name: str
     share: float
 
     @classmethod
     def of(cls, swatch: Swatch) -> "SwatchBody":
         return cls(
-            hex=lab_to_hex(swatch.lab), name=name_color(swatch.lab), share=round(swatch.weight, 3)
+            hex=lab_to_hex(swatch.lab), name=shown_name(swatch.lab), share=round(swatch.weight, 3)
         )
 
 
@@ -124,7 +124,7 @@ class SongBody(BaseModel):
     year: int | None
     tags: list[str]
     genres: list[str]
-    license: str | None = Field(description="Creative Commons licence of an independent song")
+    license: str | None = Field(description="Creative Commons license of an independent song")
     comparison: str = Field(description="How the song's mood sits next to the outfit's")
     video: str | None = Field(description="YouTube video id, for the official embedded player")
     url: str
@@ -197,7 +197,9 @@ def _open_photo(data: bytes) -> Image.Image:
         # Phones store portrait photos sideways with a rotation flag.
         return shrink(ImageOps.exif_transpose(image))
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as error:
-        raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from error
+        raise HTTPException(
+            415, "That file can't be opened as a JPEG, PNG or WebP photo. Try a screenshot of it."
+        ) from error
 
 
 def _mask_png(mask: NDArray[np.bool_]) -> str:
@@ -224,7 +226,7 @@ Database = Annotated[Connection[Any], Depends(_connection)]
 def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Opened without waiting: colours still work while the database is down.
+        # Opened without waiting: colors still work while the database is down.
         with ConnectionPool(
             database_url, min_size=1, max_size=8, check=ConnectionPool.check_connection
         ) as pool:

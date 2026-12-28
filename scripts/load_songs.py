@@ -3,7 +3,9 @@
     uv run python scripts/load_songs.py [--if-empty]
 
 Independent songs come from the MTG-Jamendo metadata, well-known ones from
-src/stylesound/known_songs.json. The blind test votes in the same database are never touched.
+src/stylesound/known_songs.json. With --if-empty, independent songs that are already there are
+kept, which saves the download on every start. The blind test votes in the same database are
+never touched.
 """
 
 import json
@@ -64,7 +66,7 @@ def independent() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
         tags = moods.get(key, [])
         placed = tags_mood(tags)
         genre_names = families(genres.get(key, []))
-        # A song nobody may legally play from the link is no use, so the licence is required.
+        # A song nobody may legally play from the link is no use, so the license is required.
         if placed is None or not genre_names or SKIP.intersection(tags) or track not in licenses:
             continue
         placed_tags = [tag for tag in tags if tag in TAG_MOODS]
@@ -96,14 +98,14 @@ def main() -> None:
         # Two containers starting together must not both fill the tables.
         connection.execute("SELECT pg_advisory_xact_lock(1)")
         create_schema(connection)
-        loaded = connection.execute("SELECT count(*) FROM tracks").fetchone()
-        if "--if-empty" in sys.argv and loaded and loaded[0]:
-            print(f"{loaded[0]} songs are already loaded")
-            return
-        parts = [well_known(), independent()]
+        there = connection.execute("SELECT 1 FROM tracks WHERE id LIKE 'jamendo:%' LIMIT 1")
+        keep = "--if-empty" in sys.argv and there.fetchone() is not None
+        parts = [well_known()] if keep else [well_known(), independent()]
         tracks = [track for part, _ in parts for track in part]
         links = [link for _, part in parts for link in part]
-        connection.execute("DELETE FROM tracks")
+        connection.execute(
+            "DELETE FROM tracks WHERE NOT (%s AND starts_with(id, 'jamendo:'))", (keep,)
+        )
         with connection.cursor() as cursor:
             columns = "id, title, artist, year, license, tags, valence, arousal, spread"
             with cursor.copy(f"COPY tracks ({columns}) FROM STDIN") as copy:

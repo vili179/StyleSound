@@ -1,4 +1,4 @@
-"""From a photo to the colours and mood of the clothes in it."""
+"""From a photo to the colors and mood of the clothes in it."""
 
 from contextlib import suppress
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from .mood import Mood, outfit_mood
 from .palette import Swatch, erode, extract_palette
 from .vision import GARMENTS, Garment, LabelMap
 
-# The model sees 256x256 pixels; 512 keeps colour detail without slowing the request.
+# The model sees 256x256 pixels; 512 keeps color detail without slowing the request.
 MAX_SIDE = 512
 # Less clothing than this is usually a false detection or a person too far away to judge.
 MIN_COVERAGE = 0.01
@@ -44,13 +44,13 @@ def mask_palette(image: Image.Image, mask: NDArray[np.bool_]) -> list[Swatch]:
 
 
 def analyze(image: Image.Image, mask: NDArray[np.bool_]) -> Outfit:
-    """Return the colours and mood of everything the mask covers."""
+    """Return the colors and mood of everything the mask covers."""
     palette = mask_palette(image, mask)
     return Outfit(palette, outfit_mood(palette))
 
 
 def garment_palettes(image: Image.Image, labels: LabelMap) -> dict[Garment, list[Swatch]]:
-    """Return the colours of each kind of garment that covers enough of the photo."""
+    """Return the colors of each kind of garment that covers enough of the photo."""
     palettes: dict[Garment, list[Swatch]] = {}
     for index, garment in enumerate(GARMENTS, start=1):
         with suppress(NoClothesFoundError):

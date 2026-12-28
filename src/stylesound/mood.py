@@ -1,4 +1,4 @@
-"""Colours and music tags on one valence/arousal plane, so they can be compared."""
+"""Colors and music tags on one valence/arousal plane, so they can be compared."""
 
 import math
 from collections.abc import Iterable, Sequence
@@ -22,7 +22,7 @@ _FULL_CHROMA = 100.0
 
 
 def color_mood(lab: FloatArray) -> Mood:
-    """Map a colour to a mood with the weights of Valdez and Mehrabian (1994).
+    """Map a color to a mood with the weights of Valdez and Mehrabian (1994).
 
     "Effects of color on emotions", J. Exp. Psychol. General 123(4):
       pleasure =  0.69 brightness + 0.22 saturation
@@ -46,7 +46,7 @@ _OUTFIT_SPREAD = Mood(0.387, 0.246)
 
 
 def raw_outfit_mood(palette: Sequence[Swatch]) -> Mood:
-    """Average the colours, each counted by how much of the clothing it covers."""
+    """Average the colors, each counted by how much of the clothing it covers."""
     total = sum(s.weight for s in palette)
     moods = [(color_mood(s.lab), s.weight / total) for s in palette]
     return Mood(sum(m.valence * w for m, w in moods), sum(m.arousal * w for m, w in moods))
@@ -95,13 +95,13 @@ TAG_MOODS: dict[str, Mood] = {
 class TagMood(NamedTuple):
     mood: Mood
     spread: float
-    """Root mean square distance of the tags from their centre."""
+    """Root mean square distance of the tags from their center."""
 
 
 def tags_mood(tags: Iterable[str]) -> TagMood | None:
-    """Return the centre and spread of the known tags, or None when no tag has a position.
+    """Return the center and spread of the known tags, or None when no tag has a position.
 
-    The spread matters: a song tagged both "sad" and "happy" has the same centre as a
+    The spread matters: a song tagged both "sad" and "happy" has the same center as a
     neutral song, but suits a neutral outfit far less.
     """
     known = [TAG_MOODS[t] for t in tags if t in TAG_MOODS]

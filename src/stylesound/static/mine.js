@@ -1,4 +1,4 @@
-import { $, drawMonthCard, drops, element, feeling, light, sharePicture } from './shared.js';
+import { $, drawMonthCard, element, feeling, sharePicture, stripes } from './shared.js';
 import { list, remove } from './store.js';
 
 const MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
@@ -13,7 +13,7 @@ function ranked(items) {
   return [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
 }
 
-/** Add up how much of each named colour was worn. The shade shown is the one worn most. */
+/** Add up how much of each named color was worn. The shade shown is the one worn most. */
 function monthPalette(outfits) {
   const colors = new Map();
   for (const { palette } of outfits) {
@@ -32,7 +32,7 @@ function summarize(outfits) {
   const top = palette.slice(0, 2).map((color) => color.name);
   const [mood] = ranked(outfits.flatMap((outfit) => outfit.words));
   const count = outfits.length === 1 ? '1 outfit' : `${outfits.length} outfits`;
-  return { palette, line: `${count}, mostly ${top.join(' and ')}. The mood was ${feeling(mood)}.` };
+  return { palette, line: `${count}, mostly ${top.join(' and ')}. Pretty ${feeling(mood)} overall.` };
 }
 
 function outfitTile(outfit) {
@@ -63,7 +63,9 @@ function outfitTile(outfit) {
 
 function monthSection(title, outfits) {
   const { palette, line } = summarize(outfits);
-  const share = element('button', { type: 'button', textContent: 'Share this month', className: 'solid' });
+  const bar = element('div', { className: 'bar' });
+  bar.style.background = stripes(palette);
+  const share = element('button', { type: 'button', textContent: 'Make a picture of this month' });
   share.addEventListener('click', async () => {
     const songs = [...new Map(outfits.map(({ song }) => [song.id, song])).values()];
     cardName = `stylesound ${title}`.toLowerCase().replaceAll(' ', '-');
@@ -78,10 +80,10 @@ function monthSection(title, outfits) {
   });
   return element(
     'section',
-    { className: 'glass' },
+    {},
     element('h2', { textContent: title }),
     element('p', { textContent: line }),
-    drops(palette),
+    bar,
     share,
     element('ul', { className: 'outfits' }, ...outfits.map(outfitTile)),
   );
@@ -94,7 +96,6 @@ async function draw() {
     const title = MONTH.format(outfit.savedAt);
     months.set(title, [...(months.get(title) ?? []), outfit]);
   }
-  if (saved.length) light(monthPalette([...months.values()][0]));
   $('empty').hidden = saved.length > 0;
   $('months').replaceChildren(...[...months].map(([title, outfits]) => monthSection(title, outfits)));
 }

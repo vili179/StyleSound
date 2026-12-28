@@ -1,4 +1,4 @@
-"""Colour space conversion and colour names."""
+"""Color space conversion and color names."""
 
 import json
 from importlib import resources
@@ -51,7 +51,7 @@ def hex_to_lab(value: str) -> FloatArray:
     return rgb_to_lab(np.frombuffer(bytes.fromhex(value.removeprefix("#")), dtype=np.uint8))
 
 
-# Half of the XKCD colour survey terms that contain a basic colour word.
+# Half of the XKCD color survey terms that contain a basic color word.
 # The other half is the test set in tests/color_names_test.json.
 _REFERENCES: list[tuple[ColorName, str]] = [
     (name, value)
@@ -65,15 +65,15 @@ _NEIGHBOURS = 5
 _NEUTRAL_CHROMA = 9
 _BLACK_LIGHTNESS = 24
 _WHITE_LIGHTNESS = 84
-# Very dark colours read as black well before their chroma reaches zero.
+# Very dark colors read as black well before their chroma reaches zero.
 _ALWAYS_BLACK_LIGHTNESS = 12
 
 
 def name_color(lab: FloatArray) -> ColorName:
-    """Return the basic colour word people would most likely use.
+    """Return the basic color word people would most likely use.
 
-    Neutral colours follow lightness. The rest take a distance-weighted vote of the
-    nearest surveyed colours, because hue ranges alone cannot separate brown from
+    Neutral colors follow lightness. The rest take a distance-weighted vote of the
+    nearest surveyed colors, because hue ranges alone cannot separate brown from
     orange or pink from red.
     """
     lightness = float(lab[0])
@@ -88,3 +88,13 @@ def name_color(lab: FloatArray) -> ColorName:
         name = _REFERENCES[i][0]
         votes[name] = votes.get(name, 0.0) + 1 / (float(distances[i]) + 1)
     return max(votes, key=lambda name: votes[name])
+
+
+def shown_name(lab: FloatArray) -> str:
+    """Return the word shown to people: `name_color`, plus beige.
+
+    The survey's basic words have no beige and call a cream bag gray. Measurements keep
+    using `name_color`, whose words were tested.
+    """
+    name = name_color(lab)
+    return "beige" if name == "gray" and lab[0] > 65 and lab[2] > 5 else name
