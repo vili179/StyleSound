@@ -105,4 +105,4 @@ does not vote; later checks open the page with `?check`, which uses an id that i
   songs but not pick one. The pick buttons were locked until both songs had played for three
   seconds, and nothing said so. They now always answer a tap. When a song has not been heard yet,
   the tap saves no vote, plays that song and says "Listen to B first". A pick that fails to save can
-  be tapped again. The three-second rule, songs, pairs, order and saved votes are the same.
+  be tapped again, and listening now also counts on phones that report progress late. The three-second rule, songs, pairs, order and saved votes are the same.
