@@ -74,12 +74,44 @@ is not used.
 | First version, 1 process | 10.7 | 746 ms | 813 ms |
 | Faster colour code, 1 process | 22.8 | 351 ms | 393 ms |
 | Faster colour code, 4 processes | 60.2 | 116 ms | 252 ms |
+| With the accessory model, 4 processes | 36.0 | 221 ms | 307 ms |
 
 Profiling the first version showed that the model was not the bottleneck. Grouping colours took
 about 78 of 108 ms. Rewriting the k-means distance step as one matrix product fixed that.
 
-The speed test ran with the model trained on 5,700 photos. The final one has the same structure
-and size, only different weights.
+The accessory model costs 40% of the throughput. That is acceptable for a demo with few visitors,
+and it can be left out where it is not.
+
+The tables use `speed_garments_only.json`, measured with the model trained on 5,700 photos. The
+final one has the same structure and size. The last row is in `speed.json`.
+
+## Accessories and knitwear
+
+A second model starts from the garment model's weights and learns five accessories, plus whether
+a sweater or cardigan is worn. It is a separate file, so the results above did not change.
+
+It was trained on 9,867 Fashionpedia photos. Thresholds were set on 1,500 others so that nine of
+ten reports are right, and the table comes from 3,000 more. No photo is in two of these groups.
+
+| | Reports that were right | Items that were found | Main colour also right |
+| --- | --- | --- | --- |
+| Shoes | 1395 of 1506, 93% | 1395 of 1527, 91% | 76% |
+| Hat | 103 of 119, 87% | 103 of 169, 61% | 84% |
+| Glasses | 199 of 236, 84% | 199 of 298, 67% | 82% |
+| Bag | 146 of 168, 87% | 146 of 473, 31% | 82% |
+| Sweater or cardigan | 27 of 29, 93% | 27 of 140, 19% | - |
+| Scarf | never reported | 0 of 81, 0% | - |
+
+**Reading.** No threshold made scarves reliable, so the app does not show them. It finds one knit
+in five, so it only offers softer songs as an option and never switches by itself. Accessories are
+shown but do not change the mood.
+
+The first rule counted labelled pixels. It found 31% of hats and 13% of bags. Going by the model's
+ten most confident pixels raised that to 61% and 31%. The second rule was picked on the 1,500
+photos, but the test photos had been scored once before with the first rule.
+
+Leather was part of the original idea. Fashionpedia has no label for leather, so it could not be
+measured and was not built.
 
 ## Do the songs suit the outfit?
 

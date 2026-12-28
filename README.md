@@ -6,6 +6,7 @@ which song to put on a story.
 ![An orange jacket and black trousers, their colours, and the songs StyleSound picked](docs/screenshot.png)
 
 - Five songs with a short reason for each, from hits you know or from new artists
+- Colours of hats, glasses, bags and shoes, and softer songs for knitwear
 - A story card with your photo, its colours and the song
 - My outfits: past looks and a monthly recap, kept only on your own device
 - A [two-minute blind test](docs/blind-test.md) of matched songs against random ones
@@ -14,7 +15,8 @@ which song to put on a story.
 | --- | --- |
 | Main colour right, on 957 unseen photos | 89.7%, against 27.3% when reading the whole photo |
 | Fine-tuned model against a pretrained one | Tied on finding clothes; it also separates top and bottom |
-| Photo requests per second on a 4-core CPU | 10.7 before profiling, 60.2 after |
+| Photo requests per second on a 4-core CPU | 10.7 before profiling, 60.2 after, 36.0 with accessories added |
+| Hats reported correctly, on 3,000 unseen photos | 87% of reports right, 61% of hats found |
 | Do people prefer the matched songs? | [not measured], votes are open until December 31, 2026 |
 
 Methods are in [docs/evaluation.md](docs/evaluation.md).
@@ -88,6 +90,8 @@ annotations (about 4 GB).
 uv sync --all-groups
 uv run python -m ml.prepare instances_attributes_train2020.json train2020.zip --count 15300
 uv run python -m ml.train --epochs 5
+uv run python -m ml.extras prepare instances_attributes_train2020.json train2020.zip
+uv run python -m ml.extras train
 uv run python -m ml.fetch_baseline
 uv run python -m ml.evaluate instances_attributes_val2020.json test --split test
 ```

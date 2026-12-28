@@ -12,7 +12,7 @@ FROM python:3.13-slim
 RUN useradd --create-home app
 WORKDIR /app
 COPY --from=build /app/.venv .venv
-COPY models/garments.onnx models/
+COPY models/garments.onnx models/extras.onnx models/
 COPY scripts/load_songs.py scripts/
 # Requests already run side by side in worker processes, so extra threads inside each one
 # only compete for the same cores. See the speed section of docs/evaluation.md.

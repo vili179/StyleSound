@@ -28,3 +28,10 @@ Every video id was looked up through YouTube's own oEmbed service, which confirm
 the channel. Fan uploads were dropped. A video can still be blocked in some countries, and then
 the links to other apps remain.
 
+The tags were compared with AcousticBrainz for 20 of the older songs. (`results/known_song_tags.jsonl`). The
+agreement is weak: a
+rank correlation of 0.67 between energy here and "not sad" there, 0.47 for pleasantness, and 0.27
+between pleasantness and "happy". AcousticBrainz makes clear mistakes of its own and rates "Take
+On Me" as aggressive, so this does not settle which side is right. Whether the tags match what
+people hear is [not measured].
+

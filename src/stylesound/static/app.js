@@ -4,7 +4,7 @@ import { save } from './store.js';
 const SAMPLES = ['orange-jacket', 'burgundy-sweater', 'velvet-skirt', 'red-coat'];
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
 
-const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, photo: null, url: null };
+const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, soft: false, photo: null, url: null };
 let chosen = null;
 // Each photo or genre change makes earlier answers stale; only the newest may draw.
 let latest = 0;
@@ -73,7 +73,7 @@ function songRow(song) {
     element('span', { textContent: [song.artist, song.year].filter(Boolean).join(', ') }),
     element('span', {
       className: 'why',
-      textContent: `${sentence(song.tags.slice(0, 3).join(', '))}: ${song.comparison}`,
+      textContent: sentence(song.tags.slice(0, 3).join(', ')) + (state.soft ? '' : `: ${song.comparison}`),
     }),
   );
   const use = element('button', { type: 'button', className: 'use', textContent: 'Use this' });
@@ -97,9 +97,13 @@ function songRow(song) {
   return row;
 }
 
+/** Halfway to the calmest music there is. */
+const softer = (arousal) => (arousal - 1) / 2;
+
 async function loadSongs() {
   const ticket = ++latest;
-  const { valence, arousal } = state.outfit.mood;
+  const { valence } = state.outfit.mood;
+  const arousal = state.soft ? softer(state.outfit.mood.arousal) : state.outfit.mood.arousal;
   const query = new URLSearchParams({ valence, arousal, known: state.known, seed: state.seed });
   if (state.genre) query.set('genre', state.genre);
   try {
@@ -154,6 +158,11 @@ function drawOutfit() {
       return element('div', { className: 'garment' }, element('span', { textContent: KINDS[kind] }), bar);
     }),
   );
+  const { accessories, knit } = state.outfit;
+  $('wearing').textContent = `With ${accessories.map(({ kind, color }) => `${color.name} ${kind}`).join(', ')}`;
+  $('wearing').hidden = accessories.length === 0;
+  $('soft').hidden = !knit;
+  $('soft').setAttribute('aria-pressed', 'false');
   $('outcome').hidden = false;
 }
 
@@ -174,7 +183,7 @@ async function analyze(blob) {
     const outfit = await api('api/outfits', { method: 'POST', body: form });
     if (ticket !== latest) return;
     state.outfit = outfit;
-    state.seed = 0;
+    Object.assign(state, { seed: 0, soft: false });
     drawOutfit();
     await loadSongs();
   } catch (error) {
@@ -241,6 +250,11 @@ for (const button of $('kinds').children) {
     loadSongs();
   });
 }
+$('soft').addEventListener('click', () => {
+  state.soft = !state.soft;
+  $('soft').setAttribute('aria-pressed', String(state.soft));
+  loadSongs();
+});
 $('more').addEventListener('click', () => {
   state.seed += 1;
   loadSongs();

@@ -11,7 +11,7 @@ from PIL import Image
 from stylesound.api import create_app
 from stylesound.mood import tags_mood
 from stylesound.songs import create_schema
-from stylesound.vision import LabelMap
+from stylesound.vision import Extras, LabelMap
 
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
@@ -75,14 +75,25 @@ class NothingFinder:
         return np.zeros((image.height, image.width), dtype=np.uint8)
 
 
+class FakeExtras:
+    """Always sees shoes along the bottom edge, and a knit."""
+
+    def find(self, image: Image.Image) -> Extras:
+        shoes = np.zeros((image.height, image.width), dtype=np.bool_)
+        shoes[-10:] = True
+        return Extras({"shoes": shoes}, knit=True)
+
+
 @pytest.fixture
 def client(connection: psycopg.Connection[Any]) -> Iterator[TestClient]:
     assert DATABASE_URL
-    with TestClient(create_app(DATABASE_URL, FakeFinder())) as client:
+    with TestClient(create_app(DATABASE_URL, FakeFinder(), FakeExtras())) as client:
         yield client
 
 
 @pytest.fixture
 def client_without_database() -> Iterator[TestClient]:
-    with TestClient(create_app("postgresql://127.0.0.1:1/none", NothingFinder())) as client:
+    with TestClient(
+        create_app("postgresql://127.0.0.1:1/none", NothingFinder(), FakeExtras())
+    ) as client:
         yield client

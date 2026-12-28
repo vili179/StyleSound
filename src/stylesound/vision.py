@@ -1,5 +1,6 @@
 """Find the garments in a photo with the fine-tuned segmentation model."""
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -33,28 +34,86 @@ def argmax_at(scores: NDArray[np.float32], size: tuple[int, int]) -> LabelMap:
     return np.argmax(np.stack(layers), axis=0).astype(np.uint8)
 
 
+def _session(model_path: Path, threads: int) -> ort.InferenceSession:
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    # Idle worker threads otherwise spin and take CPU from requests in other threads.
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    return ort.InferenceSession(str(model_path), options, providers=["CPUExecutionProvider"])
+
+
+def _run(session: ort.InferenceSession, image: Image.Image) -> list[NDArray[np.float32]]:
+    """Run a model on one photo. Safe to call from several threads at once."""
+    source = session.get_inputs()[0]
+    height, width = source.shape[2:]
+    small = image.resize((int(width), int(height)), Image.Resampling.BILINEAR)
+    photo = np.asarray(small, dtype=np.float32).transpose(2, 0, 1)[None]
+    return [
+        np.asarray(output, dtype=np.float32)[0]
+        for output in session.run(None, {source.name: photo})
+    ]
+
+
 class OnnxGarmentFinder:
     """GarmentNet on ONNX Runtime, so the service does not need PyTorch installed."""
 
     def __init__(self, model_path: Path, threads: int = 1) -> None:
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = threads
-        # Idle worker threads otherwise spin and take CPU from requests in other threads.
-        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        self._session = ort.InferenceSession(
-            str(model_path), options, providers=["CPUExecutionProvider"]
-        )
-        self._input = self._session.get_inputs()[0].name
-        _, _, height, width = self._session.get_inputs()[0].shape
-        self._size = (int(width), int(height))
+        self._session = _session(model_path, threads)
 
     def scores(self, image: Image.Image) -> NDArray[np.float32]:
-        small = image.resize(self._size, Image.Resampling.BILINEAR)
-        photo = np.asarray(small, dtype=np.float32).transpose(2, 0, 1)[None]
-        # run() is safe to call from several threads at once.
-        output = self._session.run(None, {self._input: photo})[0]
-        result: NDArray[np.float32] = np.asarray(output, dtype=np.float32)[0]
-        return result
+        return _run(self._session, image)[0]
 
     def find(self, image: Image.Image) -> LabelMap:
         return argmax_at(self.scores(image), image.size)
+
+
+Accessory = Literal["hat", "glasses", "bag", "shoes"]
+
+# Class index in ml/extras.py, and how sure the model must be. The thresholds were chosen on
+# development photos for few false reports; docs/evaluation.md has what they give on others.
+# The model also has a class for scarves, but two of three reports were wrong.
+_ACCESSORIES: dict[Accessory, tuple[int, float]] = {
+    "hat": (1, 0.999),
+    "glasses": (2, 0.7605),
+    "bag": (4, 0.9857),
+    "shoes": (5, 0.1735),
+}
+_KNIT = 0.9733
+_SUREST_PIXELS = 10
+
+
+@dataclass(frozen=True)
+class Extras:
+    accessories: dict[Accessory, NDArray[np.bool_]]
+    """Where each accessory is, at the size of the photo."""
+    knit: bool
+    """Whether a sweater or cardigan is worn. Misses most, but is rarely wrong."""
+
+
+class ExtrasFinder(Protocol):
+    def find(self, image: Image.Image) -> Extras: ...
+
+
+def _enlarge(mask: NDArray[np.bool_], size: tuple[int, int]) -> NDArray[np.bool_]:
+    """Good enough for a main colour, and much cheaper than scaling every class score."""
+    return np.asarray(Image.fromarray(mask).resize(size, Image.Resampling.NEAREST))
+
+
+class OnnxExtrasFinder:
+    """ExtrasNet on ONNX Runtime."""
+
+    def __init__(self, model_path: Path, threads: int = 1) -> None:
+        self._session = _session(model_path, threads)
+
+    def find(self, image: Image.Image) -> Extras:
+        scores, knit = _run(self._session, image)
+        exponent = np.exp(scores - scores.max(axis=0))
+        chances = (exponent / exponent.sum(axis=0)).reshape(len(scores), -1)
+        sureness = np.partition(chances, -_SUREST_PIXELS, axis=1)[:, -_SUREST_PIXELS:].mean(axis=1)
+        labels = scores.argmax(axis=0)
+        found = {
+            name: _enlarge(labels == index, image.size)
+            for name, (index, least) in _ACCESSORIES.items()
+            if sureness[index] >= least and (labels == index).any()
+        }
+        return Extras(found, bool(knit >= _KNIT))
