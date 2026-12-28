@@ -88,37 +88,37 @@ hue ranges written by hand agree on 157 (83.5%).
 
 ## Speed
 
-One Intel Xeon at 2.30 GHz, 4 cores, no GPU. Clients and server share the machine. One run
-each.
+One Intel Xeon at 2.30 GHz, 4 cores, no GPU. Clients and server share the machine.
 
 | Model alone, one thread | Median |
 | --- | --- |
-| PyTorch | 26.3 ms |
-| ONNX Runtime | 9.7 ms |
-| ONNX Runtime, int8 | 10.9 ms |
+| PyTorch | 27.4 ms |
+| ONNX Runtime | 10.4 ms |
+| ONNX Runtime, int8 | 11.5 ms |
 
 Int8 was slower on this CPU and lowered IoU on the development photos from 0.830 to 0.797, so it
 is not used.
 
-| Photo requests, 8 clients | Requests per second | Median | 95th percentile |
-| --- | --- | --- | --- |
-| First version, 1 process | 10.7 | 746 ms | 813 ms |
-| Faster color code, 1 process | 22.8 | 351 ms | 393 ms |
-| Faster color code, 4 processes | 60.2 | 116 ms | 252 ms |
-| With the accessory model, 4 processes | 36.0 | 221 ms | 307 ms |
+| Photo requests, 8 clients | Commit | Requests per second | Median | 95th percentile |
+| --- | --- | --- | --- | --- |
+| First version, 1 process | `c4ee267` | 10.7 | 743 ms | 822 ms |
+| Faster color code, 1 process | `868ab44` | 22.3 | 357 ms | 391 ms |
+| Faster color code, 4 processes | `868ab44` | 57.2 | 133 ms | 255 ms |
+| With the accessory model, 4 processes | `0cec542` | 39.7 | 147 ms | 407 ms |
+| With the light correction, 4 processes (current) | `77ca3a9` | **36.7** | 219 ms | 290 ms |
+
+The four versions ran in turn on the same machine, three times, with no failed request. Each number
+is the middle one of three. The current version ranged from 35.2 to 38.6. Runs an hour apart
+differed by up to 20%, so only numbers from the same session are compared here.
 
 Profiling the first version showed that the model was not the bottleneck. Grouping colors took
 about 78 of 108 ms. Rewriting the k-means distance step as one matrix product fixed that.
 
-The accessory model costs 40% of the throughput. That is acceptable for a demo with few visitors,
-and it can be left out where it is not.
+The accessory model costs about 31% of the throughput and the light correction about 8% of what is
+left. Both are acceptable for a demo with few visitors.
 
-Keeping the light and background out of the colors costs about 6%. Old and new code were run in turn
-on the same machine on December 28, twice each: 44.6 and 44.8 requests per second before, 41.5 and
-42.7 after. The machine was faster that day than for the table, so only the difference counts.
-
-The tables use `speed_garments_only.json`, measured with the model trained on 5,700 photos. The
-final one has the same structure and size. The last row is in `speed.json`.
+The first table is in `speed.json`, the second in `speed_history.json`. All versions use the final
+garment model.
 
 ## Accessories and knitwear
 
