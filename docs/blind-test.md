@@ -59,6 +59,14 @@ afterwards. The result is in `src/stylesound/study.json`.
 - It tests songs by independent artists. The well-known songs in the app got their mood tags in
   a different way and are not covered.
 
+- There is no "neither" button. A voter who likes neither song still picks one, so the result says
+  which song fits better, not that either one fits well.
+
+## Changes before the first vote
+
+- December 27, 2026: the voting screen now says "Like neither? Pick the closer fit." A forced choice
+  keeps the comparison with 50% simple, and voters need to know what to do when both sound wrong.
+
 ## Changes after the first vote
 
 None.

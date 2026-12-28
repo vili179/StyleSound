@@ -99,6 +99,10 @@ a:focus-visible {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+#neither {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
 .play {
   position: relative;
   display: block;
