@@ -1,4 +1,4 @@
-"""Fix the songs and clips of the blind test. Run once, before the first vote.
+"""Fix the songs and clips of the blind test. Run once per edition, before its first vote.
 
 uv run python scripts/build_study.py <folder with the MTG-Jamendo audio tar files>
 
@@ -12,10 +12,15 @@ import random
 import subprocess
 import sys
 import tarfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
+import numpy as np
 import psycopg
+from load_songs import read_tags
 from PIL import Image
 
 from stylesound import songs
@@ -26,6 +31,8 @@ from stylesound.study import Clip, Pair
 from stylesound.vision import OnnxGarmentFinder
 
 SEED = 1
+# Starts every pair id. Votes are counted by pair id, so a new edition starts from zero.
+EDITION = 2
 PAIRS_PER_OUTFIT = 3
 CLIP_SECONDS = 15
 # With only a handful of songs to choose from, even the closest one is a poor match.
@@ -34,6 +41,10 @@ PACKAGE = Path("src/stylesound")
 STUDY = PACKAGE / "static/study"
 # "nd" licenses forbid excerpts.
 LICENSES = {"by", "by-sa", "by-nc", "by-nc-sa"}
+NOISY = {
+    *("metal", "heavymetal", "hard", "hardrock", "punkrock", "grunge"),
+    *("industrial", "dubstep", "drumnbass", "experimental"),
+}
 
 
 def available(folder: Path) -> dict[str, tuple[Path, str]]:
@@ -47,40 +58,50 @@ def available(folder: Path) -> dict[str, tuple[Path, str]]:
     return found
 
 
-def cut(source: tuple[Path, str], target: Path) -> None:
-    """Write a clip that starts a third of the way in, the same rule for every song."""
+@contextmanager
+def excerpt(source: tuple[Path, str]) -> Iterator[list[str]]:
+    """Unpack a song and give the ffmpeg input for its clip.
+
+    Every clip starts a third of the way in, the same rule for every song.
+    """
     archive_path, name = source
-    with tarfile.open(archive_path) as archive:
+    with tarfile.open(archive_path) as archive, TemporaryDirectory() as folder:
         member = archive.extractfile(name)
         assert member is not None
-        audio = target.with_suffix(".mp3")
+        audio = Path(folder) / "song.mp3"
         audio.write_bytes(member.read())
-    try:
         probe = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0"]
         length = float(subprocess.check_output([*probe, str(audio)]))
-        fades = f"afade=t=in:d=0.3,afade=t=out:st={CLIP_SECONDS - 0.7}:d=0.7"
-        # Louder clips tend to be preferred, so all are brought to the same loudness.
-        filters = f"loudnorm=I=-16:TP=-1.5,{fades}"
-        read = ["-ss", str(length / 3), "-t", str(CLIP_SECONDS), "-i", str(audio)]
-        write = [
-            "-map_metadata",
-            "-1",
-            "-vn",
-            "-ac",
-            "1",
-            "-ar",
-            "44100",
-            "-b:a",
-            "64k",
-            "-movflags",
-            "+faststart",
-        ]
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", *read, "-af", filters, *write, str(target)],
-            check=True,
-        )
-    finally:
-        audio.unlink()
+        yield ["-ss", str(length / 3), "-t", str(CLIP_SECONDS), "-i", str(audio)]
+
+
+def harshness(source: tuple[Path, str]) -> float:
+    """Return the share of the clip's energy above 2 kHz, where distortion and cymbals sit."""
+    rate = 22050
+    with excerpt(source) as clip:
+        decode = ["ffmpeg", "-v", "error", *clip, "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"]
+        sound = np.frombuffer(subprocess.check_output(decode), np.float32)
+    power = np.abs(np.fft.rfft(sound)) ** 2
+    high = np.fft.rfftfreq(len(sound), 1 / rate) > 2000
+    return float(power[high].sum() / power.sum())
+
+
+def calm(audio: dict[str, tuple[Path, str]], pool: list[str]) -> list[str]:
+    """Leave out songs tagged with a noisy genre, then the harshest third of the rest."""
+    tags = read_tags("data/autotagging_genre.tsv")
+    kept = [id_ for id_ in pool if not NOISY.intersection(tags[f"track_{int(id_[8:]):07}"])]
+    kept.sort(key=lambda id_: harshness(audio[id_]))
+    return kept[: len(kept) * 2 // 3]
+
+
+def cut(source: tuple[Path, str], target: Path) -> None:
+    fades = f"afade=t=in:d=0.3,afade=t=out:st={CLIP_SECONDS - 0.7}:d=0.7"
+    # Louder clips tend to be preferred, so all are brought to the same loudness.
+    filters = f"loudnorm=I=-16:TP=-1.5,{fades}"
+    form = ["-map_metadata", "-1", "-vn", "-ac", "1", "-ar", "44100", "-b:a", "64k"]
+    write = [*form, "-movflags", "+faststart", str(target)]
+    with excerpt(source) as clip:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *clip, "-af", filters, *write], check=True)
 
 
 def random_song(
@@ -102,19 +123,22 @@ def main() -> None:
     finder = OnnxGarmentFinder(Path("models/garments.onnx"))
     clips = STUDY / "clips"
     clips.mkdir(parents=True, exist_ok=True)
+    for old in clips.iterdir():
+        old.unlink()
     rng = random.Random(SEED)
     pairs: list[Pair] = []
     cuts: list[tuple[str, Path]] = []
 
     with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
         catalog = connection.execute("SELECT id, license FROM tracks").fetchall()
-        excluded = {id_ for id_, name in catalog if id_ not in audio or name not in LICENSES}
+        pool = calm(audio, [id_ for id_, name in catalog if id_ in audio and name in LICENSES])
+        excluded = {id_ for id_, _ in catalog} - set(pool)
         counts = connection.execute(
             "SELECT genre, count(*) FROM track_genres WHERE NOT track_id = ANY(%s) GROUP BY genre",
             (list(excluded),),
         ).fetchall()
         genres = sorted(genre for genre, count in counts if count >= MIN_SONGS)
-        print(f"{len(catalog) - len(excluded)} songs to choose from, in {', '.join(genres)}")
+        print(f"{len(pool)} songs to choose from, in {', '.join(genres)}")
 
         def clip(song: Song) -> Clip:
             assert song.license is not None
@@ -139,7 +163,7 @@ def main() -> None:
                 (control,) = songs.fetch(connection, [other])
                 pairs.append(
                     Pair(
-                        id=f"{photo.stem}-{number + 1}",
+                        id=f"{EDITION}-{photo.stem}-{number + 1}",
                         outfit=photo.stem,
                         genre=genre,
                         matched=clip(matched),

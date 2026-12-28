@@ -180,4 +180,4 @@ def test_the_voting_page_does_not_change_while_votes_are_open() -> None:
     for path in sorted([*pages, package / "study.json"]):
         if path.name != "credits.html":
             digest.update(path.relative_to(package).as_posix().encode() + path.read_bytes())
-    assert digest.hexdigest() == "28ff1399ad24356452f4e9db3c404067996bb83a53de6b83abcda48de717317d"
+    assert digest.hexdigest() == "0a0f51c83016f77cf81a7bed18af4c5ca86ad262a5c3489a625b93804db30110"
