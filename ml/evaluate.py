@@ -23,6 +23,7 @@ from numpy.typing import NDArray
 from PIL import Image
 
 from stylesound.color import name_color
+from stylesound.light import neutralize
 from stylesound.mood import raw_outfit_mood
 from stylesound.outfit import NoClothesFoundError, analyze, shrink
 from stylesound.vision import GARMENTS, OnnxGarmentFinder
@@ -83,21 +84,24 @@ def evaluate(job: tuple[Path, Path, list[Annotation]]) -> Outcome | str:
     truth = drawn(range(LAST_GARMENT + 1))
     # Shoes, scarves, tights: worn, but models disagree on whether they are "clothes".
     scored = truth | ~drawn(range(LAST_GARMENT + 1, FIRST_GARMENT_PART))
+    clothes = fine_tuned.find(image)
+    labels = clothes.labels
+    lit = image
+    image = neutralize(image, labels > 0)
     try:
         reference = analyze(image, truth)
     except NoClothesFoundError:
         return path.name
     main = reference.palette[0].lab
 
-    def score(mask: Mask) -> Scored:
+    def score(mask: Mask, sure: Mask | None = None) -> Scored:
         iou = float((truth & mask & scored).sum() / ((truth | mask) & scored).sum())
         try:
-            found = analyze(image, mask).palette[0].lab
+            found = analyze(image, mask, sure).palette[0].lab
         except NoClothesFoundError:
             return Scored(iou, None, None)
         return Scored(iou, name_color(found), float(np.linalg.norm(found - main)))
 
-    labels = fine_tuned.find(image)
     true_labels = np.zeros_like(labels)
     for region, categories in REGIONS.items():
         true_labels[drawn(categories)] = region
@@ -115,8 +119,8 @@ def evaluate(job: tuple[Path, Path, list[Annotation]]) -> Outcome | str:
         reference=name_color(main),
         raw_mood=raw_outfit_mood(reference.palette),
         methods={
-            "fine_tuned": score(labels > 0),
-            "pretrained": score(pretrained.find(image)),
+            "fine_tuned": score(labels > 0, clothes.sure),
+            "pretrained": score(pretrained.find(lit)),
             "center_crop": score(center_rectangle(*image.size)),
             "whole_photo": score(np.ones_like(truth)),
         },

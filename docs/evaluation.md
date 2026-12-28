@@ -1,7 +1,7 @@
 # Evaluation
 
 Every table comes from a script here and a results file in [results/](results). Measured on
-December 27, 2026.
+December 27 and 28, 2026.
 
 ## Finding the clothes
 
@@ -18,13 +18,13 @@ tests finding the clothes, not naming colors, which has its own section below.
 | Method | Same main color | 95% interval | Mean IoU | Photos with IoU below 0.5 |
 | --- | --- | --- | --- | --- |
 | Fine-tuned model | 858 of 957, 89.7% | 87.6 to 91.4% | 0.834 | 30 |
-| Pretrained MediaPipe model | 841, 87.9% | 85.7 to 89.8% | 0.843 | 62 |
-| Middle of the photo | 543, 56.7% | 53.6 to 59.8% | 0.369 | 731 |
-| Whole photo, as in the first prototype | 261, 27.3% | 24.5 to 30.2% | 0.137 | 957 |
+| Pretrained MediaPipe model | 839, 87.7% | 85.4 to 89.6% | 0.843 | 62 |
+| Middle of the photo | 538, 56.2% | 53.1 to 59.3% | 0.369 | 731 |
+| Whole photo, as in the first prototype | 256, 26.8% | 24.0 to 29.6% | 0.137 | 957 |
 
 **Reading.** Finding the clothes matters: the whole photo gives the right color in about one
 photo of four. The fine-tuned and pretrained models are tied. The IoU difference is -0.009 with an
-interval of -0.019 to 0.002, and each names some colors right that the other misses (62 and 45).
+interval of -0.019 to 0.002, and each names some colors right that the other misses (66 and 47).
 
 The fine-tuned model is used because it also tells top, bottom and full-length garments apart.
 That is the harder part: IoU is 0.644 for tops, 0.585 for bottoms and 0.665 for full-length
@@ -32,6 +32,37 @@ garments.
 
 Fashionpedia is mostly fashion photography. Mirror selfies in dim rooms will be harder, and that
 is [not measured].
+
+### Keeping the background out of the outfit
+
+Two different things put the surroundings into the outfit's color.
+
+**The outline.** The model sometimes takes a shadow on the wall for clothing. Colors now come only
+from pixels it is at least 70% sure of. Before that 4.8% of the pixels used lay outside
+everything the person wears, now 3.6%. Photos with more than 10% fell from 110 to 74 of 957.
+
+**The light.** A lamp or a sunset turns a white jacket cream. `src/stylesound/light.py` estimates
+the color of the light from the brightest surfaces and removes the part above a tolerated amount.
+A pink wall must not count as pink light, so the estimate is made twice, with and without the
+clothes, and the more neutral one is used. Strong green or pink tints are left alone.
+
+Nobody recorded the true colors of these clothes. So `ml/light.py` adds a known light to each photo
+and checks whether the main color stays what it was. Both changes together, on the 957 photos:
+
+| Added light | Right before | Right after |
+| --- | --- | --- |
+| Warm | 60.4% | 78.0% |
+| Very warm | 38.5% | 71.0% |
+| Cool | 68.2% | 70.7% |
+| Green | 69.9% | 71.4% |
+| Pink | 61.9% | 69.2% |
+| None | 89.7% | 87.8% |
+
+The last row looks like a loss, and part of it is one. The correction also changes 27 photos where
+no light was added. By eye, more of them got better than worse: most are runway shots under
+colored lamps, where white dresses had been called gray or pink. A few got worse, such as an orange
+dress that became pink. When the reference gets the same correction the result is
+89.7%, the number in the first table.
 
 ### More photos beat more passes
 
