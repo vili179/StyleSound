@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
 .*_cache/
-/models/
+/models/*
+!/models/garments.onnx
 /data/

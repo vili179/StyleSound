@@ -85,14 +85,16 @@ def extract_palette(rgb: NDArray[np.uint8], mask: NDArray[np.bool_]) -> list[Swa
     centers = _seed(samples)
     owner = np.full(len(samples), -1)
     for _ in range(_MAX_ITERATIONS):
-        distances = np.linalg.norm(samples[:, None] - centers[None], axis=2)
-        updated = np.argmin(distances, axis=1)
+        # |s - c|^2 = |s|^2 - 2 s.c + |c|^2, and |s|^2 does not affect which centre is nearest.
+        # One small matrix product replaces a (samples, centres, 3) array of differences.
+        updated = np.argmin((centers**2).sum(axis=1) - 2 * samples @ centers.T, axis=1)
         if np.array_equal(updated, owner):
             break
         owner = updated
-        for k in range(len(centers)):
-            if np.any(owner == k):
-                centers[k] = samples[owner == k].mean(axis=0)
+        sizes = np.bincount(owner, minlength=len(centers))
+        sums = [np.bincount(owner, samples[:, axis], len(centers)) for axis in range(3)]
+        filled = sizes > 0
+        centers[filled] = np.stack(sums, axis=1)[filled] / sizes[filled, None]
 
     shares = np.bincount(owner, minlength=len(centers)) / len(samples)
     swatches = [

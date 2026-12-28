@@ -53,7 +53,9 @@ class GarmentNet(nn.Module):
     mean: Tensor
     std: Tensor
 
-    def __init__(self, pretrained: bool = True, width: int = 64) -> None:
+    def __init__(
+        self, pretrained: bool = True, width: int = 64, classes: int = len(CLASSES)
+    ) -> None:
         super().__init__()
         self.encoder = timm.create_model(ENCODER, pretrained=False, features_only=True)
         if pretrained:
@@ -64,14 +66,20 @@ class GarmentNet(nn.Module):
         channels = self.encoder.feature_info.channels()
         self.lateral = nn.ModuleList(nn.Conv2d(c, width, 1) for c in channels)
         self.smooth = nn.ModuleList(_smooth(width) for _ in channels[:-1])
-        self.head = nn.Conv2d(width, len(CLASSES), 1)
+        self.head = nn.Conv2d(width, classes, 1)
         # Part of the model, so no caller can feed it the wrong scale without noticing.
         self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1) * 255)
         self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1) * 255)
 
     def forward(self, photo: Tensor) -> Tensor:
         """Map (N, 3, H, W) RGB values from 0 to 255 to (N, classes, H/2, W/2) scores."""
-        features = self.encoder((photo - self.mean) / self.std)
+        return self.decode(self.encode(photo))
+
+    def encode(self, photo: Tensor) -> list[Tensor]:
+        features: list[Tensor] = self.encoder((photo - self.mean) / self.std)
+        return features
+
+    def decode(self, features: list[Tensor]) -> Tensor:
         x = self.lateral[-1](features[-1])
         for i in range(len(features) - 2, -1, -1):
             x = F.interpolate(x, scale_factor=2.0, mode="nearest") + self.lateral[i](features[i])

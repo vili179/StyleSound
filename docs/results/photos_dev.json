@@ -4,21 +4,21 @@
   "photos": 200,
   "skipped_annotated_clothing_too_small": [],
   "fine_tuned": {
-    "mean_iou": 0.805,
-    "median_iou": 0.845,
-    "photos_with_iou_below_0.5": 11,
-    "same_color_name": 173,
-    "same_color_rate": 0.865,
+    "mean_iou": 0.83,
+    "median_iou": 0.882,
+    "photos_with_iou_below_0.5": 8,
+    "same_color_name": 178,
+    "same_color_rate": 0.89,
     "same_color_interval_95": [
-      0.811,
-      0.906
+      0.839,
+      0.926
     ],
-    "no_answer": 2,
-    "median_color_error": 1.06,
+    "no_answer": 1,
+    "median_color_error": 0.96,
     "garment_iou": {
-      "top": 0.572,
-      "bottom": 0.573,
-      "full": 0.651
+      "top": 0.641,
+      "bottom": 0.658,
+      "full": 0.709
     }
   },
   "pretrained": {
@@ -61,13 +61,13 @@
     "median_color_error": 42.75
   },
   "fine_tuned_vs_pretrained": {
-    "mean_iou_difference": -0.03,
+    "mean_iou_difference": -0.006,
     "interval_95": [
-      -0.051,
-      -0.009
+      -0.027,
+      0.016
     ],
-    "color_right_only_fine_tuned": 13,
-    "color_right_only_pretrained": 13
+    "color_right_only_fine_tuned": 14,
+    "color_right_only_pretrained": 9
   },
   "raw_reference_mood": {
     "mean": [

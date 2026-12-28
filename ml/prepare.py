@@ -9,6 +9,7 @@ import argparse
 import io
 import random
 import zipfile
+from collections.abc import Mapping
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -34,7 +35,9 @@ def _archive(path: Path) -> zipfile.ZipFile:
     return zipfile.ZipFile(path)
 
 
-def convert(job: Job) -> tuple[NDArray[np.uint8], NDArray[np.uint8]]:
+def convert(
+    job: Job, regions: Mapping[int, range] = REGIONS
+) -> tuple[NDArray[np.uint8], NDArray[np.uint8]]:
     source, name, annotations = job
     if source.is_dir():
         data = (source / name).read_bytes()
@@ -44,7 +47,7 @@ def convert(job: Job) -> tuple[NDArray[np.uint8], NDArray[np.uint8]]:
         full = original.size
         small = original.convert("RGB").resize((SIDE, SIDE), Image.Resampling.BILINEAR)
     label = np.zeros((SIDE, SIDE), dtype=np.uint8)
-    for region, categories in REGIONS.items():
+    for region, categories in regions.items():
         chosen = [a for a in annotations if a["category_id"] in categories]
         if chosen:
             label[fashionpedia.draw(chosen, full, (SIDE, SIDE))] = region

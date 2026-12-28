@@ -1,99 +1,66 @@
 {
   "settings": {
-    "photos": 5700,
+    "photos": 15000,
     "held_out": 300,
-    "epochs": 8,
+    "epochs": 5,
     "batch": 16,
     "rate": 0.001
   },
   "history": [
     {
       "epoch": 1,
-      "train_loss": 1.648,
-      "held_out_loss": 0.8875,
+      "train_loss": 1.186,
+      "held_out_loss": 0.6111,
       "held_out_iou": {
-        "top": 0.5573,
-        "bottom": 0.2258,
-        "full": 0.4022
+        "top": 0.6176,
+        "bottom": 0.5104,
+        "full": 0.5601
       },
-      "seconds": 256
+      "seconds": 666
     },
     {
       "epoch": 2,
-      "train_loss": 0.7318,
-      "held_out_loss": 0.6122,
+      "train_loss": 0.5399,
+      "held_out_loss": 0.5003,
       "held_out_iou": {
-        "top": 0.6444,
-        "bottom": 0.4559,
-        "full": 0.5396
+        "top": 0.6853,
+        "bottom": 0.5819,
+        "full": 0.638
       },
-      "seconds": 265
+      "seconds": 705
     },
     {
       "epoch": 3,
-      "train_loss": 0.5493,
-      "held_out_loss": 0.5783,
+      "train_loss": 0.4383,
+      "held_out_loss": 0.4797,
       "held_out_iou": {
-        "top": 0.6462,
-        "bottom": 0.5022,
-        "full": 0.5629
+        "top": 0.7049,
+        "bottom": 0.5827,
+        "full": 0.648
       },
-      "seconds": 261
+      "seconds": 698
     },
     {
       "epoch": 4,
-      "train_loss": 0.4638,
-      "held_out_loss": 0.5313,
+      "train_loss": 0.3705,
+      "held_out_loss": 0.4758,
       "held_out_iou": {
-        "top": 0.6847,
-        "bottom": 0.5542,
-        "full": 0.6205
+        "top": 0.7062,
+        "bottom": 0.5935,
+        "full": 0.6439
       },
-      "seconds": 257
+      "seconds": 662
     },
     {
       "epoch": 5,
-      "train_loss": 0.3955,
-      "held_out_loss": 0.5378,
+      "train_loss": 0.3342,
+      "held_out_loss": 0.4846,
       "held_out_iou": {
-        "top": 0.6908,
-        "bottom": 0.5154,
-        "full": 0.6238
+        "top": 0.699,
+        "bottom": 0.5909,
+        "full": 0.6477
       },
-      "seconds": 246
-    },
-    {
-      "epoch": 6,
-      "train_loss": 0.3468,
-      "held_out_loss": 0.5285,
-      "held_out_iou": {
-        "top": 0.6848,
-        "bottom": 0.5353,
-        "full": 0.628
-      },
-      "seconds": 265
-    },
-    {
-      "epoch": 7,
-      "train_loss": 0.3129,
-      "held_out_loss": 0.5284,
-      "held_out_iou": {
-        "top": 0.6758,
-        "bottom": 0.5509,
-        "full": 0.6144
-      },
-      "seconds": 270
-    },
-    {
-      "epoch": 8,
-      "train_loss": 0.2939,
-      "held_out_loss": 0.5306,
-      "held_out_iou": {
-        "top": 0.6795,
-        "bottom": 0.5482,
-        "full": 0.6211
-      },
-      "seconds": 254
+      "seconds": 650
     }
   ]
 }
