@@ -22,18 +22,16 @@ function hueAndColorfulness(hex) {
   return [sector * 60, range];
 }
 
-/** Three colours of light for an outfit: its own hues, as clear as if they shone through glass. */
+/** One or two soft lights for the page: the outfit's own main hues and nothing else. */
 export function lights(palette) {
   const hues = [];
   for (const { hex, share } of palette) {
     const [hue, colorfulness] = hueAndColorfulness(hex);
-    const apart = hues.every((h) => Math.abs(((h - hue + 540) % 360) - 180) > 25);
-    if (colorfulness > 0.14 && share >= 0.04 && apart) hues.push(hue);
+    const apart = hues.every((h) => Math.abs(((h - hue + 540) % 360) - 180) > 40);
+    if (colorfulness > 0.14 && share >= 0.1 && apart) hues.push(hue);
   }
-  // Black, white and grey have no hue to shine with, so they get the light of a prism.
-  if (hues.length === 0) hues.push(196, 334, 41);
-  while (hues.length < 3) hues.push(hues[0] + (hues.length === 1 ? 42 : -48));
-  return hues.slice(0, 3).map((hue) => `hsl(${Math.round(hue + 360) % 360} 96% 66%)`);
+  if (hues.length === 0) return ['hsl(240 12% 88%)', 'hsl(240 12% 88%)'];
+  return [hues[0], hues[1] ?? hues[0]].map((hue) => `hsl(${Math.round(hue)} 78% 80%)`);
 }
 
 export function light(palette) {
@@ -151,9 +149,8 @@ async function begin(canvas, palette) {
   pen.fillStyle = GROUND;
   pen.fillRect(0, 0, canvas.width, canvas.height);
   const places = [
-    [60, 260],
-    [1040, 1000],
-    [120, 1800],
+    [0, 300],
+    [1080, 1700],
   ];
   lights(palette).forEach((color, i) => {
     const glow = pen.createRadialGradient(...places[i], 0, ...places[i], 1050);

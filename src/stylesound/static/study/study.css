@@ -31,7 +31,7 @@ body {
   margin: 0 auto;
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   color: var(--ink);
-  font: 18px/1.4 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif;
+  font: 17px/1.45 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif;
 }
 #light {
   position: fixed;
@@ -39,19 +39,8 @@ body {
   inset: -10%;
   width: 120%;
   height: 120%;
-  filter: blur(36px) saturate(2.4) brightness(1.15);
-  opacity: 0.6;
-}
-/* The light of a prism, the same for every outfit, so grey photos glow too. */
-body::before {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(70vmax 45vmax at 0 8%, rgb(255 176 32 / 0.6), transparent),
-    radial-gradient(60vmax 50vmax at 100% 45%, rgb(255 79 163 / 0.55), transparent),
-    radial-gradient(70vmax 45vmax at 0 100%, rgb(53 201 255 / 0.6), transparent);
-  content: '';
+  filter: blur(36px) saturate(1.6) brightness(1.5);
+  opacity: 0.35;
 }
 #photo {
   flex: 1 1 0;
@@ -77,23 +66,23 @@ h1,
 h2 {
   margin: 0 0 12px;
   font-family: 'Funnel Display', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 42px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  word-spacing: 0.05em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h2 {
-  font-size: 30px;
+  font-size: 22px;
 }
 p {
   margin: 0 0 10px;
+  text-wrap: pretty;
 }
 .small {
   margin: 0;
   color: var(--quiet);
-  font-size: 16px;
+  font-size: 15px;
 }
 a {
   display: inline-block;
@@ -122,9 +111,9 @@ a:focus-visible {
 }
 .wide {
   width: 100%;
-  min-height: 60px;
+  min-height: 56px;
   margin: 8px 0 14px;
-  font-size: 21px;
+  font-size: 18px;
 }
 #round {
   text-align: center;
@@ -138,8 +127,8 @@ a:focus-visible {
 .play {
   position: relative;
   display: block;
-  width: 104px;
-  height: 104px;
+  width: 92px;
+  height: 92px;
   margin: 2px auto 12px;
   background:
     radial-gradient(circle at 32% 24%, #fff, transparent 46%),
@@ -149,7 +138,7 @@ a:focus-visible {
     0 10px 24px rgb(40 20 80 / 0.18);
   color: var(--ink);
   font-family: 'Funnel Display', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 46px;
+  font-size: 34px;
   font-weight: 700;
 }
 .play::after {
