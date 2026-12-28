@@ -12,8 +12,8 @@ The first 200 were used for every choice (colour settings, input scaling, model 
 other 958 were used only for the table below. One of them was skipped because the outlined
 clothing was too small to judge. Training never read any of them.
 
-**Reference.** The main colour inside the human outline, found by the same colour code. So this
-measures finding the clothes. It does not measure whether a person would use the same colour word.
+**Reference.** The main colour inside the human outline, found by the same colour code. This
+tests finding the clothes, not naming colours, which has its own section below.
 
 | Method | Same main colour | 95% interval | Mean IoU | Photos with IoU below 0.5 |
 | --- | --- | --- | --- | --- |
@@ -57,8 +57,8 @@ hue ranges written by hand agree on 157 (83.5%).
 
 ## Speed
 
-One Intel Xeon at 2.30 GHz, 4 cores, no GPU. Clients and server share the machine, so real
-capacity is higher than shown. One run each.
+One Intel Xeon at 2.30 GHz, 4 cores, no GPU. Clients and server share the machine. One run
+each.
 
 | Model alone, one thread | Median |
 | --- | --- |

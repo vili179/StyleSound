@@ -8,7 +8,7 @@ which song to put on a story.
 - Five songs with a short reason for each, from hits you know or from new artists
 - A story card with your photo, its colours and the song
 - My outfits: past looks and a monthly recap, kept only on your own device
-- A [two-minute blind test](docs/blind-test.md) that checks whether the matching works at all
+- A [two-minute blind test](docs/blind-test.md) of matched songs against random ones
 
 | Measured | Result |
 | --- | --- |
@@ -17,7 +17,7 @@ which song to put on a story.
 | Photo requests per second on a 4-core CPU | 10.7 before profiling, 60.2 after |
 | Do people prefer the matched songs? | [not measured], votes are open until December 31, 2026 |
 
-Methods and limits are in [docs/evaluation.md](docs/evaluation.md).
+Methods are in [docs/evaluation.md](docs/evaluation.md).
 
 ## How it works
 
@@ -43,7 +43,8 @@ docker compose up --build --wait
 open http://127.0.0.1:8000
 ```
 
-The first start downloads the song list from GitHub. 
+The first start downloads the song list from GitHub.
+
 To run the tests you need [uv](https://docs.astral.sh/uv/) and PostgreSQL:
 
 ```sh
