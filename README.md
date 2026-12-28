@@ -16,7 +16,7 @@ block one.
 | --- | --- | --- |
 | Main color right, on 957 unseen photos | 89.7%, against 26.8% when reading the whole photo | `python -m ml.evaluate` |
 | Fine-tuned model against a pretrained one | Tied on finding clothes; it also separates top and bottom | `python -m ml.evaluate` |
-| Photo requests per second on a 4-core CPU | 10.7 before profiling, 60.2 after, 36.0 with accessories added | `python -m ml.benchmark` |
+| Photo requests per second on a 4-core CPU | 36.7, up from 10.7 in the first version, with an accessory model and light correction added since | `python -m ml.benchmark` |
 | Hats reported correctly, on 3,000 unseen photos | 87% of reports right, 61% of hats found | `python -m ml.extras test` |
 | Main color still right when the same photos are tinted yellow | 78.0%, up from 60.4% before the light correction | `python -m ml.light` |
 | Do people prefer the matched songs? | [not measured], votes are open until December 31, 2026 | `python scripts/study_report.py` |
