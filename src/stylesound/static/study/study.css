@@ -103,21 +103,31 @@ a:focus-visible {
   grid-column: 1 / -1;
   margin-top: 10px;
 }
+[data-side] {
+  position: relative;
+}
 .song {
   position: relative;
-  height: 112px;
+  display: block;
+  width: 100%;
+  height: 128px;
   overflow: hidden;
   background: #ececec;
   color: var(--ink);
 }
 .song b,
 .song span {
-  position: relative;
-  display: block;
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+.song span {
+  bottom: 22px;
 }
 .song b {
   font-family: 'Funnel Display', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 34px;
+  top: 18px;
+  font-size: 38px;
   line-height: 1.2;
 }
 /* Fills from the left while the clip plays. */
@@ -132,12 +142,11 @@ a:focus-visible {
 .playing {
   transition: --played 0.25s linear;
 }
-.ready {
-  background: #444;
-  color: #fff;
-}
-.ready::before {
-  background: var(--ink);
+/* Lies over the lower part of the song that is playing, once both were heard. */
+.pick {
+  position: absolute;
+  inset: auto 6px 6px;
+  min-height: 48px;
 }
 #problem {
   position: fixed;

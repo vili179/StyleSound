@@ -100,16 +100,18 @@ function play(side) {
   start(current.ready?.[side] ?? new URL(current[side], location.href).href);
 }
 
-// The song that is playing is also the one a second tap picks, once both were heard.
+// Only the song that is playing offers the choice, so there is never more than one to weigh up.
 function label() {
   const choosing = heard.size === 2 && !saving;
   for (const node of sides) {
+    const [song, choice] = node.children;
     const active = node.dataset.side === playing;
     node.classList.toggle('playing', active);
-    node.classList.toggle('ready', active && choosing);
-    const text = active ? (choosing ? 'Tap to pick' : 'Playing') : 'Tap to play';
+    choice.hidden = !(active && choosing);
+    const text = choice.hidden ? (active && !player.paused ? 'Playing' : 'Tap to play') : '';
     // Rewriting the same text would make a screen reader repeat it.
-    if (node.lastChild.textContent !== text) node.lastChild.textContent = text;
+    if (song.lastChild.textContent !== text) song.lastChild.textContent = text;
+    choice.setAttribute('aria-label', `Pick song ${node.dataset.side.toUpperCase()}`);
   }
 }
 
@@ -159,7 +161,6 @@ function next() {
   $('photo').alt = 'The outfit to match';
   $('count').textContent = `Outfit ${at + 1} of ${rounds.length}`;
   $('ask').textContent = 'Listen to both';
-  for (const node of sides) node.disabled = false;
   show('round');
   play('a');
   if (rounds[at + 1]) load(rounds[at + 1]);
@@ -187,7 +188,7 @@ player.addEventListener('ended', () => {
 
 async function pick(side) {
   saving = true;
-  for (const node of sides) node.disabled = true;
+  label();
   try {
     await send('PUT', `../api/study/${me}/${current.place}`, { choice: side });
     current.answered = true;
@@ -197,12 +198,17 @@ async function pick(side) {
   }
 }
 
+for (const event of ['play', 'pause']) player.addEventListener(event, label);
+
 for (const node of sides) {
   const { side } = node.dataset;
-  node.addEventListener('click', () => {
-    if (node.classList.contains('ready')) pick(side);
-    // A second tap on a song that is still playing must not start it over.
-    else if (side !== playing || player.paused) play(side);
+  const [song, choice] = node.children;
+  choice.addEventListener('click', () => pick(side));
+  song.addEventListener('click', () => {
+    if (saving) return;
+    if (side !== playing || player.ended || player.error || !player.currentTime) play(side);
+    else if (player.paused) player.play().catch(() => {});
+    else player.pause();
   });
 }
 

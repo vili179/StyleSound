@@ -116,7 +116,7 @@ them. A tester's message found it in minutes. `test_clips_are_served_as_audio` n
 | What they said | What changed |
 | --- | --- |
 | The background's color ends up in the outfit | [Light correction, and only confident pixels count](docs/evaluation.md) |
-| "4 buttons for 2 choices" on the voting page | Two buttons: tap to play, tap again to pick |
+| "4 buttons for 2 choices" on the voting page | Two song cards. The one that is playing offers "Pick this one" |
 | Same problem on the main page, found while checking for it | One choice in view; genre, indie songs and artists sit under "More options" |
 
 Whether the new layouts are easier has not been measured.

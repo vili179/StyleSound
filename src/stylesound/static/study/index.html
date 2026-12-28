@@ -31,8 +31,14 @@
       <p id="count" class="small"></p>
       <h2 id="ask" role="status">Listen to both</h2>
       <div class="sides">
-        <button class="song" type="button" data-side="a"><b>A</b><span></span></button>
-        <button class="song" type="button" data-side="b"><b>B</b><span></span></button>
+        <div data-side="a">
+          <button class="song" type="button"><b>A</b><span></span></button>
+          <button class="pick" type="button" hidden>Pick this one</button>
+        </div>
+        <div data-side="b">
+          <button class="song" type="button"><b>B</b><span></span></button>
+          <button class="pick" type="button" hidden>Pick this one</button>
+        </div>
       </div>
       <p id="neither" class="small">Like neither? Pick the closer fit.</p>
     </main>
