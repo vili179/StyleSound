@@ -1,0 +1,68 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "gpu": null,
+    "note": "clients and server share this machine"
+  },
+  "model_alone": {
+    "runs": 200,
+    "pytorch_1_threads": {
+      "p50_ms": 26.3,
+      "p95_ms": 27.6
+    },
+    "onnx_1_threads": {
+      "p50_ms": 9.7,
+      "p95_ms": 10.7
+    },
+    "onnx_int8_1_threads": {
+      "p50_ms": 10.9,
+      "p95_ms": 11.4
+    },
+    "pytorch_4_threads": {
+      "p50_ms": 21.6,
+      "p95_ms": 24.7
+    },
+    "onnx_4_threads": {
+      "p50_ms": 10.3,
+      "p95_ms": 11.2
+    },
+    "onnx_int8_4_threads": {
+      "p50_ms": 11.8,
+      "p95_ms": 12.2
+    }
+  },
+  "http_api": {
+    "clients": 8,
+    "seconds": 12,
+    "rows": [
+      {
+        "workers": 1,
+        "model_threads": 4,
+        "requests": 267,
+        "failures": 0,
+        "requests_per_second": 22.2,
+        "p50_ms": 360.5,
+        "p95_ms": 396.0
+      },
+      {
+        "workers": 1,
+        "model_threads": 1,
+        "requests": 273,
+        "failures": 0,
+        "requests_per_second": 22.8,
+        "p50_ms": 350.6,
+        "p95_ms": 393.1
+      },
+      {
+        "workers": 4,
+        "model_threads": 1,
+        "requests": 722,
+        "failures": 0,
+        "requests_per_second": 60.2,
+        "p50_ms": 115.5,
+        "p95_ms": 252.0
+      }
+    ]
+  }
+}

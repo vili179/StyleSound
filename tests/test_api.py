@@ -20,6 +20,8 @@ def test_describes_each_garment(client: TestClient) -> None:
     body = client.post("/api/outfits", files={"photo": picture()}).json()
     garments = {g["kind"]: g["palette"][0]["name"] for g in body["garments"]}
     assert garments == {"top": "red", "bottom": "blue"}
+    assert [(a["kind"], a["color"]["name"]) for a in body["accessories"]] == [("shoes", "blue")]
+    assert body["knit"] is True
     assert sum(s["share"] for s in body["palette"]) == pytest.approx(1, abs=0.01)
     assert body["mask"].startswith("data:image/png;base64,")
 

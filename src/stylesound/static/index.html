@@ -41,11 +41,15 @@
         <div id="outcome" hidden>
           <h2 id="summary"></h2>
           <div id="garments"></div>
+          <p id="wearing" hidden></p>
           <div class="tabs" id="kinds" role="group" aria-label="Kind of songs">
             <button type="button" data-known="true" aria-pressed="true">Songs you know</button>
             <button type="button" data-known="false" aria-pressed="false">New artists</button>
           </div>
           <div class="genres" id="genres" role="group" aria-label="Genre"></div>
+          <button id="soft" type="button" aria-pressed="false" hidden>
+            Cozy knit? Try softer songs
+          </button>
           <ol id="songs" class="songs"></ol>
           <button id="more" type="button">Show 5 more</button>
         </div>

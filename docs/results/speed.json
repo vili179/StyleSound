@@ -8,28 +8,28 @@
   "model_alone": {
     "runs": 200,
     "pytorch_1_threads": {
-      "p50_ms": 26.3,
-      "p95_ms": 27.6
+      "p50_ms": 31.3,
+      "p95_ms": 42.5
     },
     "onnx_1_threads": {
-      "p50_ms": 9.7,
-      "p95_ms": 10.7
+      "p50_ms": 11.2,
+      "p95_ms": 13.9
     },
     "onnx_int8_1_threads": {
-      "p50_ms": 10.9,
-      "p95_ms": 11.4
+      "p50_ms": 18.1,
+      "p95_ms": 19.8
     },
     "pytorch_4_threads": {
-      "p50_ms": 21.6,
-      "p95_ms": 24.7
+      "p50_ms": 19.9,
+      "p95_ms": 24.1
     },
     "onnx_4_threads": {
-      "p50_ms": 10.3,
-      "p95_ms": 11.2
+      "p50_ms": 11.0,
+      "p95_ms": 12.1
     },
     "onnx_int8_4_threads": {
-      "p50_ms": 11.8,
-      "p95_ms": 12.2
+      "p50_ms": 12.1,
+      "p95_ms": 13.4
     }
   },
   "http_api": {
@@ -39,29 +39,29 @@
       {
         "workers": 1,
         "model_threads": 4,
-        "requests": 267,
+        "requests": 183,
         "failures": 0,
-        "requests_per_second": 22.2,
-        "p50_ms": 360.5,
-        "p95_ms": 396.0
+        "requests_per_second": 15.2,
+        "p50_ms": 528.9,
+        "p95_ms": 584.9
       },
       {
         "workers": 1,
         "model_threads": 1,
-        "requests": 273,
+        "requests": 176,
         "failures": 0,
-        "requests_per_second": 22.8,
-        "p50_ms": 350.6,
-        "p95_ms": 393.1
+        "requests_per_second": 14.7,
+        "p50_ms": 547.4,
+        "p95_ms": 601.1
       },
       {
         "workers": 4,
         "model_threads": 1,
-        "requests": 722,
+        "requests": 432,
         "failures": 0,
-        "requests_per_second": 60.2,
-        "p50_ms": 115.5,
-        "p95_ms": 252.0
+        "requests_per_second": 36.0,
+        "p50_ms": 221.3,
+        "p95_ms": 306.6
       }
     ]
   }

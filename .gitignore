@@ -4,3 +4,4 @@ __pycache__/
 /models/*
 !/models/garments.onnx
 /data/
+!/models/extras.onnx

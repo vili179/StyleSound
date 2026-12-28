@@ -30,8 +30,15 @@ from .color import ColorName, lab_to_hex, name_color
 from .genres import GENRES
 from .mood import Mood, compare, describe
 from .outfit import MAX_SIDE, NoClothesFoundError, analyze, garment_palettes, shrink
-from .palette import Swatch
-from .vision import Garment, GarmentFinder, OnnxGarmentFinder
+from .palette import Swatch, extract_palette
+from .vision import (
+    Accessory,
+    ExtrasFinder,
+    Garment,
+    GarmentFinder,
+    OnnxExtrasFinder,
+    OnnxGarmentFinder,
+)
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 50_000_000
@@ -92,9 +99,16 @@ class GarmentBody(BaseModel):
     palette: list[SwatchBody]
 
 
+class AccessoryBody(BaseModel):
+    kind: Accessory
+    color: SwatchBody
+
+
 class OutfitBody(BaseModel):
     palette: list[SwatchBody]
     garments: list[GarmentBody]
+    accessories: list[AccessoryBody] = Field(description="Shown only; the mood ignores them")
+    knit: bool = Field(description="A sweater or cardigan is worn")
     mood: MoodBody
     words: list[str]
     mask: str = Field(description="PNG data URL, opaque where the clothes are")
@@ -204,7 +218,7 @@ def _connection(request: Request) -> Iterator[Connection[Any]]:
 Database = Annotated[Connection[Any], Depends(_connection)]
 
 
-def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
+def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Opened without waiting: colours still work while the database is down.
@@ -248,12 +262,19 @@ def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
             raise HTTPException(
                 422, "No clothes found. Try a photo that shows more of them."
             ) from error
+        more = extras.find(image)
+        pixels = np.asarray(image)
         return OutfitBody(
             palette=[SwatchBody.of(s) for s in outfit.palette],
             garments=[
                 GarmentBody(kind=kind, palette=[SwatchBody.of(s) for s in palette])
                 for kind, palette in garment_palettes(image, labels).items()
             ],
+            accessories=[
+                AccessoryBody(kind=kind, color=SwatchBody.of(extract_palette(pixels, where)[0]))
+                for kind, where in more.accessories.items()
+            ],
+            knit=more.knit,
             mood=MoodBody(valence=outfit.mood.valence, arousal=outfit.mood.arousal),
             words=describe(outfit.mood),
             mask=_mask_png(mask),
@@ -324,6 +345,10 @@ def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
 
 def from_environment() -> FastAPI:
     """Entry point for uvicorn --factory."""
-    model = Path(os.environ.get("MODEL_PATH", "models/garments.onnx"))
+    models = Path(os.environ.get("MODEL_DIR", "models"))
     threads = int(os.environ.get("MODEL_THREADS", "1"))
-    return create_app(os.environ["DATABASE_URL"], OnnxGarmentFinder(model, threads))
+    return create_app(
+        os.environ["DATABASE_URL"],
+        OnnxGarmentFinder(models / "garments.onnx", threads),
+        OnnxExtrasFinder(models / "extras.onnx", threads),
+    )

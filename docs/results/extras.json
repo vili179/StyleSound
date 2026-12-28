@@ -1,0 +1,102 @@
+{
+  "wanted_precision_on_dev": 0.9,
+  "test_photos": 3000,
+  "hat": {
+    "threshold": 0.999,
+    "photos_with_it": 169,
+    "reported": 119,
+    "correct_reports": 103,
+    "precision": 0.866,
+    "precision_interval_95": [
+      0.793,
+      0.916
+    ],
+    "recall": 0.609,
+    "recall_interval_95": [
+      0.534,
+      0.68
+    ],
+    "same_main_color_when_correct": 0.845
+  },
+  "glasses": {
+    "threshold": 0.7605,
+    "photos_with_it": 298,
+    "reported": 236,
+    "correct_reports": 199,
+    "precision": 0.843,
+    "precision_interval_95": [
+      0.791,
+      0.884
+    ],
+    "recall": 0.668,
+    "recall_interval_95": [
+      0.612,
+      0.719
+    ],
+    "same_main_color_when_correct": 0.824
+  },
+  "scarf": {
+    "threshold": 1.0,
+    "photos_with_it": 81,
+    "reported": 0,
+    "correct_reports": 0,
+    "precision": null,
+    "precision_interval_95": null,
+    "recall": 0.0,
+    "recall_interval_95": [
+      -0.0,
+      0.045
+    ],
+    "same_main_color_when_correct": null
+  },
+  "bag": {
+    "threshold": 0.9857,
+    "photos_with_it": 473,
+    "reported": 168,
+    "correct_reports": 146,
+    "precision": 0.869,
+    "precision_interval_95": [
+      0.81,
+      0.912
+    ],
+    "recall": 0.309,
+    "recall_interval_95": [
+      0.269,
+      0.352
+    ],
+    "same_main_color_when_correct": 0.815
+  },
+  "shoes": {
+    "threshold": 0.1735,
+    "photos_with_it": 1527,
+    "reported": 1506,
+    "correct_reports": 1395,
+    "precision": 0.926,
+    "precision_interval_95": [
+      0.912,
+      0.938
+    ],
+    "recall": 0.914,
+    "recall_interval_95": [
+      0.898,
+      0.927
+    ],
+    "same_main_color_when_correct": 0.764
+  },
+  "knit": {
+    "threshold": 0.9733,
+    "photos_with_it": 140,
+    "reported": 29,
+    "correct_reports": 27,
+    "precision": 0.931,
+    "precision_interval_95": [
+      0.78,
+      0.981
+    ],
+    "recall": 0.193,
+    "recall_interval_95": [
+      0.136,
+      0.266
+    ]
+  }
+}
