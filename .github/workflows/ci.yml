@@ -44,6 +44,18 @@ jobs:
           curl --fail --silent --json '{"voter": "00000000-0000-4000-8000-000000000000"}' \
             http://127.0.0.1:8000/api/study | jq --exit-status 'length == 5'
 
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --wait web
+      # WebKit is the engine of every iPhone browser. It is not an iPhone: silent mode and the
+      # rules for starting sound are looser here.
+      - run: npm install --no-save playwright && npx playwright install --with-deps webkit chromium
+      - run: ENGINE=webkit node tests/browser/voting.cjs
+      - run: ENGINE=chromium node tests/browser/voting.cjs
+
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 15

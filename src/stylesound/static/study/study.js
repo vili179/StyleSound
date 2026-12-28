@@ -67,6 +67,7 @@ function show(id) {
   for (const screen of document.querySelectorAll('main')) screen.hidden = screen.id !== id;
 }
 
+const NOT_SAVED = "Your pick wasn't saved. Check your connection and tap it again.";
 const OFFLINE = "Can't reach the server. Check your connection and reload the page.";
 
 function fail(message) {
@@ -94,11 +95,14 @@ async function load(round) {
 
 function play(side) {
   // No waiting here: phones allow sound only while they are still handling the tap.
+  checkHeard();
   playing = side;
   for (const node of sides) node.style.setProperty('--played', 0);
   label();
   start(current.ready?.[side] ?? new URL(current[side], location.href).href);
 }
+
+const IDLE = { false: 'Tap to play', true: 'Play again' };
 
 // Only the song that is playing offers the choice, so there is never more than one to weigh up.
 function label() {
@@ -108,7 +112,7 @@ function label() {
     const active = node.dataset.side === playing;
     node.classList.toggle('playing', active);
     choice.hidden = !(active && choosing);
-    const text = choice.hidden ? (active && !player.paused ? 'Playing' : 'Tap to play') : '';
+    const text = choice.hidden ? (active && !player.paused ? 'Playing' : IDLE[heard.has(node.dataset.side)]) : '';
     // Rewriting the same text would make a screen reader repeat it.
     if (song.lastChild.textContent !== text) song.lastChild.textContent = text;
     choice.setAttribute('aria-label', `Pick song ${node.dataset.side.toUpperCase()}`);
@@ -148,7 +152,9 @@ function stuck() {
 function next() {
   current = rounds.find((round) => !round.answered) ?? null;
   heard = new Set();
+  playing = null;
   saving = false;
+  $('problem').hidden = true;
   if (!current) {
     playing = null;
     clearTimeout(watch);
@@ -166,24 +172,32 @@ function next() {
   if (rounds[at + 1]) load(rounds[at + 1]);
 }
 
+// Also asked on every tap, because some phones report progress only now and then.
+function checkHeard() {
+  if (!playing || (player.currentTime < 3 && !player.ended)) return;
+  heard.add(playing);
+  if (heard.size === 2 && !saving) $('ask').textContent = 'Which one fits better?';
+  label();
+}
+
 player.addEventListener('timeupdate', () => {
-  if (!playing || !player.duration) return;
+  if (!playing) return;
   if (player.currentTime > 0) {
     clearTimeout(watch);
-    if ($('problem').textContent !== OFFLINE) $('problem').hidden = true;
+    if (![OFFLINE, NOT_SAVED].includes($('problem').textContent)) $('problem').hidden = true;
     if ($('ask').textContent.startsWith('Tap')) $('ask').textContent = 'Listen to both';
   }
-  section(playing).style.setProperty('--played', player.currentTime / player.duration);
-  if (player.currentTime < 3) return;
-  heard.add(playing);
-  if (heard.size === 2 && !saving) {
-    $('ask').textContent = 'Which one fits better?';
-    label();
-  }
+  // Some browsers never report how long a clip is. Every clip here is 15 seconds.
+  const length = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : 15;
+  section(playing).style.setProperty('--played', Math.min(1, player.currentTime / length));
+  checkHeard();
 });
 player.addEventListener('error', stuck);
 player.addEventListener('ended', () => {
-  if (playing === 'a' && !heard.has('b')) play('b');
+  // The event can arrive after a tap has already moved on to the other song.
+  if (!playing || !player.ended) return;
+  checkHeard();
+  if (!heard.has('b')) play('b');
 });
 
 async function pick(side) {
@@ -194,7 +208,9 @@ async function pick(side) {
     current.answered = true;
     next();
   } catch {
-    fail(OFFLINE);
+    saving = false;
+    label();
+    fail(NOT_SAVED);
   }
 }
 

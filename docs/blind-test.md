@@ -101,6 +101,13 @@ does not vote; later checks open the page with `?check`, which uses an id that i
 
 ## Changes since the repair
 
+- December 28, 2026, shortly after midnight, with 7 voters and 32 votes: one voter could play the
+  songs but not pick one. The pick buttons were locked until both songs had played for three
+  seconds, and nothing said so. They now always answer a tap. When a song has not been heard yet,
+  the tap saves no vote, plays that song and says "Listen to B first". A pick that fails to save can
+  be tapped again, and listening now also counts on phones that report progress late. The
+  three-second rule, songs, pairs, order and saved votes are the same.
 - After voting closed: the page went from four buttons to two. A tester pointed out that Play A, Play
   B, Pick A and Pick B are "4 buttons for 2 choices". A tap now plays or pauses a song, and once
-  both were heard the one that is playing shows "Pick this one". Every counted vote was made on the four-button page.
+  both were heard the one that is playing shows "Pick this one". Every counted vote was made on the
+  four-button page.
