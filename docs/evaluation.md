@@ -108,8 +108,8 @@ is not used.
 | With the light correction, 4 processes (current) | `77ca3a9` | **36.7** | 219 ms | 290 ms |
 
 The four versions ran in turn on the same machine, three times, with no failed request. Each number
-is the middle one of three. The current version ranged from 35.2 to 38.6. Runs an hour apart
-differed by up to 20%, so only numbers from the same session are compared here.
+is the middle one of three. The current version ranged from 35.2 to 38.6. A run
+ten minutes earlier gave 44.7 (`speed.json`), so speeds are only compared within one session.
 
 Profiling the first version showed that the model was not the bottleneck. Grouping colors took
 about 78 of 108 ms. Rewriting the k-means distance step as one matrix product fixed that.
