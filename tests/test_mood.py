@@ -1,7 +1,11 @@
+import json
+from importlib import resources
+
 import pytest
 
 from stylesound.color import hex_to_lab
-from stylesound.mood import TAG_MOODS, color_mood, describe, outfit_mood, tags_mood
+from stylesound.genres import GENRES
+from stylesound.mood import TAG_MOODS, Mood, color_mood, compare, describe, outfit_mood, tags_mood
 from stylesound.palette import Swatch
 
 
@@ -40,3 +44,20 @@ def test_tags_without_a_position_are_ignored() -> None:
 
 def test_a_mood_is_described_by_its_nearest_tag() -> None:
     assert describe(TAG_MOODS["romantic"])[0] == "romantic"
+
+
+def test_a_song_is_compared_on_the_axis_where_it_differs_most() -> None:
+    outfit = Mood(0, 0)
+    assert compare(Mood(0.1, 0.1), outfit) == "same mood as your outfit"
+    assert compare(Mood(-0.6, 0.2), outfit) == "a bit darker than your outfit"
+    assert compare(Mood(0.2, 0.6), outfit) == "a bit livelier than your outfit"
+
+
+def test_every_known_song_has_a_place_and_its_own_video() -> None:
+    text = resources.files("stylesound").joinpath("known_songs.json").read_text(encoding="utf-8")
+    songs = json.loads(text)
+    assert len({song["video"] for song in songs}) == len(songs)
+    for song in songs:
+        assert set(song["tags"]) <= set(TAG_MOODS), song["title"]
+        assert set(song["genres"]) <= set(GENRES), song["title"]
+        assert len(song["video"]) == 11

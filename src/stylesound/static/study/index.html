@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Which song fits the outfit?</title>
+    <meta name="description" content="Five outfits, two songs each. Takes about two minutes." />
+    <meta property="og:title" content="Which song fits the outfit?" />
+    <meta property="og:description" content="Five outfits, two songs each. Takes about two minutes." />
+    <link rel="icon" href="../icon.svg" />
+    <meta name="theme-color" content="#16130f" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="study.css" />
+    <script type="module" src="study.js"></script>
+  </head>
+  <body>
+    <img id="photo" src="photos/orange-jacket.jpg" alt="" />
+
+    <main id="intro">
+      <h1>Which song fits the outfit?</h1>
+      <p>You'll see 5 outfits. Each one gets 2 songs. Tap the one that fits better.</p>
+      <p>It takes about 2 minutes. Turn your sound on.</p>
+      <button id="start" class="wide" type="button">Start</button>
+      <p class="small">No name, no login. Only your picks are saved.</p>
+    </main>
+
+    <main id="round" hidden>
+      <p id="count" class="small"></p>
+      <h2 id="ask" role="status">Listen to both</h2>
+      <div class="sides">
+        <section data-side="a">
+          <button class="play" type="button" aria-label="Play song A"><b>A</b><i></i></button>
+          <button class="pick" type="button">Pick A</button>
+        </section>
+        <section data-side="b">
+          <button class="play" type="button" aria-label="Play song B"><b>B</b><i></i></button>
+          <button class="pick" type="button">Pick B</button>
+        </section>
+      </div>
+    </main>
+
+    <main id="end" hidden>
+      <h1>That's it. Thank you!</h1>
+      <p>Know someone who has 2 minutes? Every extra person helps.</p>
+      <button id="share" class="wide" type="button">Send it to a friend</button>
+      <p class="small">
+        <a href="../">Try StyleSound with your own outfit</a><br />
+        <a href="credits.html">Songs and photos used here</a>
+      </p>
+    </main>
+
+    <p id="problem" role="alert" hidden></p>
+  </body>
+</html>

@@ -1,43 +1,28 @@
-"""Song search and the blind test, both in PostgreSQL."""
+"""Song search in PostgreSQL."""
 
-import secrets
+from collections.abc import Sequence
 from dataclasses import dataclass
 from importlib import resources
-from typing import Any, Literal
-from uuid import UUID
+from typing import Any
 
 from psycopg import Connection
-from psycopg.rows import class_row
+from psycopg.rows import dict_row
 
+from .genres import GENRES
 from .mood import Mood
-
-Side = Literal["a", "b"]
-Choice = Literal["a", "b", "same"]
 
 
 @dataclass(frozen=True)
 class Song:
-    id: int
+    id: str
     title: str
     artist: str
-    license: str
+    year: int | None
+    license: str | None
+    """Creative Commons licence, for independent songs only."""
     tags: list[str]
     genres: list[str]
-
-
-@dataclass(frozen=True)
-class Trial:
-    id: UUID
-    a: list[Song]
-    b: list[Song]
-
-
-class TrialNotFoundError(Exception):
-    pass
-
-
-class AlreadyVotedError(Exception):
-    pass
+    mood: Mood
 
 
 def create_schema(connection: Connection[Any]) -> None:
@@ -59,15 +44,15 @@ WITH candidates AS (
     SELECT t.id, t.artist, g.genre,
            round((sqrt((t.valence - %(valence)s) ^ 2 + (t.arousal - %(arousal)s) ^ 2
                        + t.spread ^ 2) / 0.1)::numeric) AS step,
-           md5(t.id::text || ':' || %(seed)s::text) AS tie
+           md5(t.id || ':' || %(seed)s::text) AS tie
     FROM tracks t
     JOIN LATERAL (
         SELECT genre FROM track_genres
         WHERE track_id = t.id AND (%(genre)s::text IS NULL OR genre = %(genre)s)
-        ORDER BY md5(genre || t.id::text)
+        ORDER BY md5(genre || t.id)
         LIMIT 1
     ) g ON true
-    WHERE NOT t.id = ANY(%(exclude)s)
+    WHERE t.known = %(known)s AND NOT t.id = ANY(%(exclude)s)
 ), per_artist AS (
     SELECT *, row_number() OVER (PARTITION BY artist ORDER BY step, tie) AS artist_place
     FROM candidates
@@ -81,87 +66,55 @@ ORDER BY CASE WHEN %(genre)s::text IS NULL THEN genre_place END, step, tie
 LIMIT %(count)s
 """
 
-# The control group follows the same rules (genre, one song per artist) and differs only in
-# ignoring the mood. Any other difference could explain a preference.
-_RANDOM = _MATCH.replace(
-    "PARTITION BY artist ORDER BY step, tie", "PARTITION BY artist ORDER BY tie"
-)
-_RANDOM = _RANDOM.replace(
-    "PARTITION BY genre ORDER BY step, tie", "PARTITION BY genre ORDER BY tie"
-)
-_RANDOM = _RANDOM.replace("END, step, tie", "END, tie")
-
 _FETCH = """
-SELECT t.id, t.title, t.artist, t.license, t.tags,
+SELECT t.id, t.title, t.artist, t.year, t.license, t.tags, t.valence, t.arousal,
        array(SELECT genre FROM track_genres WHERE track_id = t.id ORDER BY genre) AS genres
-FROM unnest(%s::integer[]) WITH ORDINALITY AS wanted (id, place)
+FROM unnest(%s::text[]) WITH ORDINALITY AS wanted (id, place)
 JOIN tracks t USING (id)
 ORDER BY wanted.place
 """
 
 
-def _pick(
+def fetch(connection: Connection[Any], ids: Sequence[str]) -> list[Song]:
+    """Return the songs in the order given."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        rows = cursor.execute(_FETCH, (list(ids),)).fetchall()
+    return [Song(mood=Mood(r.pop("valence"), r.pop("arousal")), **r) for r in rows]
+
+
+def match(
     connection: Connection[Any],
-    query: str,
     mood: Mood,
     genre: str | None,
-    count: int,
-    seed: int,
-    exclude: list[int],
+    known: bool,
+    count: int = 5,
+    seed: int = 0,
+    exclude: Sequence[str] = (),
 ) -> list[Song]:
+    """Return the songs whose tags sit closest to the mood."""
     rows = connection.execute(
-        query.encode(),
+        _MATCH.encode(),
         {
             "valence": mood.valence,
             "arousal": mood.arousal,
             "genre": genre,
+            "known": known,
             "count": count,
             "seed": seed,
-            "exclude": exclude,
+            "exclude": list(exclude),
         },
     ).fetchall()
-    with connection.cursor(row_factory=class_row(Song)) as cursor:
-        return cursor.execute(_FETCH, ([row[0] for row in rows],)).fetchall()
+    return fetch(connection, [row[0] for row in rows])
 
 
-def match(
-    connection: Connection[Any], mood: Mood, genre: str | None, count: int = 6, seed: int = 0
-) -> list[Song]:
-    """Return the songs whose tags sit closest to the mood."""
-    return _pick(connection, _MATCH, mood, genre, count, seed, [])
-
-
-def start_trial(
-    connection: Connection[Any], mood: Mood, genre: str | None, rater: UUID, count: int = 3
-) -> Trial:
-    """Draw matched and random songs and store which side is which, unseen by the rater."""
-    seed = secrets.randbelow(2**31)
-    matched = _pick(connection, _MATCH, mood, genre, count, seed, [])
-    random = _pick(connection, _RANDOM, mood, genre, count, seed + 1, [song.id for song in matched])
-    side: Side = secrets.choice(("a", "b"))
-    row = connection.execute(
+def genres(connection: Connection[Any], known: bool, least: int = 5) -> list[str]:
+    """Return the genres with enough songs to fill a list, in the order people expect them."""
+    rows = connection.execute(
         """
-        INSERT INTO trials (rater, genre, valence, arousal, matched, random, matched_side)
-        VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id
+        SELECT genre FROM track_genres JOIN tracks ON id = track_id
+        WHERE known = %s GROUP BY genre HAVING count(DISTINCT artist) >= %s
         """,
-        (rater, genre, *mood, [s.id for s in matched], [s.id for s in random], side),
-    ).fetchone()
-    assert row is not None
-    return Trial(row[0], matched, random) if side == "a" else Trial(row[0], random, matched)
-
-
-def vote(connection: Connection[Any], trial: UUID, choice: Choice) -> Side:
-    """Record the choice and reveal the matched side. Only the first vote counts."""
-    row = connection.execute(
-        """
-        UPDATE trials SET choice = %s, voted_at = now()
-        WHERE id = %s AND choice IS NULL RETURNING matched_side
-        """,
-        (choice, trial),
-    ).fetchone()
-    if row:
-        side: Side = row[0]
-        return side
-    if connection.execute("SELECT 1 FROM trials WHERE id = %s", (trial,)).fetchone():
-        raise AlreadyVotedError
-    raise TrialNotFoundError
+        (known, least),
+    ).fetchall()
+    found = {row[0] for row in rows}
+    return [genre for genre in GENRES if genre in found]

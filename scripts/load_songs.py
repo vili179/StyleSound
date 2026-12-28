@@ -1,12 +1,17 @@
-"""Load the MTG-Jamendo song metadata into PostgreSQL. Safe to run again.
+"""Load the songs into PostgreSQL. Safe to run again.
 
-uv run python scripts/load_songs.py [folder with already downloaded files]
+    uv run python scripts/load_songs.py [--if-empty]
+
+Independent songs come from the MTG-Jamendo metadata, well-known ones from
+src/stylesound/known_songs.json. The blind test votes in the same database are never touched.
 """
 
+import json
 import os
 import re
 import sys
 import urllib.request
+from importlib import resources
 from pathlib import Path
 
 import psycopg
@@ -46,13 +51,13 @@ def read_licenses() -> dict[int, str]:
     return {int(track): name for track, name in pattern.findall(read("audio_licenses.txt"))}
 
 
-def main() -> None:
+def independent() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
     moods = read_tags("data/autotagging_moodtheme.tsv")
     genres = read_tags("data/autotagging_genre.tsv")
     licenses = read_licenses()
 
     tracks: list[tuple[object, ...]] = []
-    links: list[tuple[int, str]] = []
+    links: list[tuple[str, str]] = []
     for line in read("data/raw.meta.tsv").splitlines()[1:]:
         key, _, _, title, artist, *_ = line.split("\t")
         track = int(key.removeprefix("track_"))
@@ -62,31 +67,51 @@ def main() -> None:
         # A song nobody may legally play from the link is no use, so the licence is required.
         if placed is None or not genre_names or SKIP.intersection(tags) or track not in licenses:
             continue
-        known = [tag for tag in tags if tag in TAG_MOODS]
-        tracks.append((track, title, artist, licenses[track], known, *placed.mood, placed.spread))
-        links.extend((track, name) for name in genre_names)
+        placed_tags = [tag for tag in tags if tag in TAG_MOODS]
+        id_ = f"jamendo:{track}"
+        tracks.append(
+            (id_, title, artist, None, licenses[track], placed_tags, *placed.mood, placed.spread)
+        )
+        links.extend((id_, name) for name in genre_names)
+    return tracks, links
 
+
+def well_known() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
+    text = resources.files("stylesound").joinpath("known_songs.json").read_text(encoding="utf-8")
+    tracks: list[tuple[object, ...]] = []
+    links: list[tuple[str, str]] = []
+    for song in json.loads(text):
+        placed = tags_mood(song["tags"])
+        assert placed is not None, song["title"]
+        id_ = f"youtube:{song['video']}"
+        about = (song["title"], song["artist"], song["year"], None, song["tags"])
+        tracks.append((id_, *about, *placed.mood, placed.spread))
+        links.extend((id_, genre) for genre in song["genres"])
+    return tracks, links
+
+
+def main() -> None:
+    # One transaction: readers see the old songs or the new ones, never an empty table.
     with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
+        # Two containers starting together must not both fill the tables.
+        connection.execute("SELECT pg_advisory_xact_lock(1)")
         create_schema(connection)
-        # One transaction: readers see the old songs or the new ones, never an empty table.
+        loaded = connection.execute("SELECT count(*) FROM tracks").fetchone()
+        if "--if-empty" in sys.argv and loaded and loaded[0]:
+            print(f"{loaded[0]} songs are already loaded")
+            return
+        parts = [well_known(), independent()]
+        tracks = [track for part, _ in parts for track in part]
+        links = [link for _, part in parts for link in part]
         connection.execute("DELETE FROM tracks")
-        with (
-            connection.cursor() as cursor,
-            cursor.copy(
-                "COPY tracks (id, title, artist, license, tags, valence, arousal, spread)"
-                " FROM STDIN"
-            ) as copy,
-        ):
-            for row in tracks:
-                copy.write_row(row)
-        with (
-            connection.cursor() as cursor,
-            cursor.copy("COPY track_genres (track_id, genre) FROM STDIN") as copy,
-        ):
-            for link in links:
-                copy.write_row(link)
-    if not tracks:
-        sys.exit("No songs loaded")
+        with connection.cursor() as cursor:
+            columns = "id, title, artist, year, license, tags, valence, arousal, spread"
+            with cursor.copy(f"COPY tracks ({columns}) FROM STDIN") as copy:
+                for row in tracks:
+                    copy.write_row(row)
+            with cursor.copy("COPY track_genres (track_id, genre) FROM STDIN") as copy:
+                for link in links:
+                    copy.write_row(link)
     print(f"Loaded {len(tracks)} songs by {len({row[2] for row in tracks})} artists")
 
 

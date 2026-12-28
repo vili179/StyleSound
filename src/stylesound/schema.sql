@@ -1,8 +1,11 @@
 CREATE TABLE IF NOT EXISTS tracks (
-    id       integer PRIMARY KEY,
+    -- "youtube:<video>" for well-known songs, "jamendo:<track>" for independent ones.
+    id       text PRIMARY KEY,
+    known    boolean NOT NULL GENERATED ALWAYS AS (starts_with(id, 'youtube:')) STORED,
     title    text NOT NULL,
     artist   text NOT NULL,
-    license  text NOT NULL,
+    year     integer,
+    license  text,
     tags     text[] NOT NULL,
     valence  double precision NOT NULL CHECK (valence BETWEEN -1 AND 1),
     arousal  double precision NOT NULL CHECK (arousal BETWEEN -1 AND 1),
@@ -11,25 +14,23 @@ CREATE TABLE IF NOT EXISTS tracks (
 );
 
 CREATE TABLE IF NOT EXISTS track_genres (
-    track_id integer NOT NULL REFERENCES tracks (id) ON DELETE CASCADE,
+    track_id text NOT NULL REFERENCES tracks (id) ON DELETE CASCADE,
     genre    text NOT NULL,
     PRIMARY KEY (genre, track_id)
 );
 -- Deleting a track looks its genres up by track, which the primary key cannot serve.
 CREATE INDEX IF NOT EXISTS track_genres_track ON track_genres (track_id);
 
--- One blind comparison: songs matched to an outfit against random songs of the same genre.
-CREATE TABLE IF NOT EXISTS trials (
-    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_at    timestamptz NOT NULL DEFAULT now(),
-    rater         uuid NOT NULL,
-    genre         text,
-    valence       double precision NOT NULL,
-    arousal       double precision NOT NULL,
-    matched       integer[] NOT NULL,
-    random        integer[] NOT NULL,
-    matched_side  text NOT NULL CHECK (matched_side IN ('a', 'b')),
-    choice        text CHECK (choice IN ('a', 'b', 'same')),
-    voted_at      timestamptz,
+-- The blind test: one row for each comparison shown to a voter. The songs behind a pair are
+-- fixed in study.json; only the side each one appears on is drawn per voter.
+CREATE TABLE IF NOT EXISTS ballots (
+    voter        uuid NOT NULL,
+    place        integer NOT NULL,
+    pair         text NOT NULL,
+    matched_side text NOT NULL CHECK (matched_side IN ('a', 'b')),
+    choice       text CHECK (choice IN ('a', 'b')),
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    voted_at     timestamptz,
+    PRIMARY KEY (voter, place),
     CHECK ((choice IS NULL) = (voted_at IS NULL))
 );

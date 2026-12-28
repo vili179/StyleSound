@@ -1,6 +1,6 @@
 import io
-from uuid import uuid4
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -36,7 +36,7 @@ def test_sideways_phone_photos_are_turned_upright(client: TestClient) -> None:
 
 @pytest.mark.parametrize(
     ("data", "status"),
-    [(b"not a photo", 415), (picture()[:60], 415), (b"x" * (10 * 1024 * 1024 + 1), 413)],
+    [(b"not a photo", 415), (picture()[:60], 415), (b"x" * (11 * 1024 * 1024), 413)],
     ids=["not an image", "cut short", "too large"],
 )
 def test_bad_uploads_are_refused(client: TestClient, data: bytes, status: int) -> None:
@@ -57,9 +57,14 @@ def test_no_clothes_is_explained(client_without_database: TestClient) -> None:
 
 
 def test_songs_link_to_their_source(client: TestClient) -> None:
-    songs = client.get("/api/songs", params={**MOOD, "genre": "Pop"}).json()
-    assert songs[0]["tags"] == ["happy"]
-    assert songs[0]["url"] == f"https://www.jamendo.com/track/{songs[0]['id']}"
+    (hit,) = client.get("/api/songs", params=MOOD).json()
+    assert hit["video"] == "hit"
+    assert hit["url"] == "https://www.youtube.com/watch?v=hit"
+    assert hit["comparison"] == "same mood as your outfit"
+
+    first, *_ = client.get("/api/songs", params={**MOOD, "genre": "Pop", "known": False}).json()
+    assert first["video"] is None
+    assert first["url"] == f"https://www.jamendo.com/track/{first['id'].removeprefix('jamendo:')}"
 
 
 @pytest.mark.parametrize("bad", [{"valence": 2}, {"valence": "nan"}, {"genre": "Polka"}])
@@ -67,27 +72,38 @@ def test_bad_song_requests_are_refused(client: TestClient, bad: dict[str, object
     assert client.get("/api/songs", params={**MOOD, **bad}).status_code == 422
 
 
-def test_blind_test_does_not_leak_the_answer(client: TestClient) -> None:
-    body = {"mood": MOOD, "genre": "Pop", "rater": str(uuid4())}
-    response = client.post("/api/trials", json=body)
-    assert response.status_code == 201
-    trial = response.json()
-    assert trial.keys() == {"id", "a", "b"}
-    assert trial["a"][0].keys() == {"title", "artist", "license", "url"}
-
-    vote = f"/api/trials/{trial['id']}/vote"
-    assert client.post(vote, json={"choice": "a"}).json()["matched_side"] in ("a", "b")
-    assert client.post(vote, json={"choice": "b"}).status_code == 409
-    unknown = f"/api/trials/{uuid4()}/vote"
-    assert client.post(unknown, json={"choice": "a"}).status_code == 404
-
-
 def test_health_reports_a_missing_database(
     client: TestClient, client_without_database: TestClient
 ) -> None:
-    assert client.get("/healthz").json() == {"songs": 12}
+    assert client.get("/healthz").json() == {"songs": 13}
     assert client_without_database.get("/healthz").status_code == 503
 
 
 def test_serves_the_page(client: TestClient) -> None:
     assert "StyleSound" in client.get("/").text
+
+
+def test_a_body_of_unknown_length_is_refused(client: TestClient) -> None:
+    response = client.post("/api/outfits", content=iter([b"part", b"part"]))
+    assert response.status_code == 411
+
+
+def test_uploads_never_touch_the_disk(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(self: object) -> None:
+        raise AssertionError("the upload was written to a temporary file")
+
+    monkeypatch.setattr("tempfile.SpooledTemporaryFile.rollover", refuse)
+    noise = np.random.default_rng(0).integers(0, 256, (1200, 1200, 3), dtype=np.uint8)
+    buffer = io.BytesIO()
+    Image.fromarray(noise).save(buffer, "PNG")
+    assert len(buffer.getvalue()) > 4_000_000
+    assert client.post("/api/outfits", files={"photo": buffer.getvalue()}).status_code == 200
+
+
+def test_a_large_jpeg_gives_the_same_colors_as_a_small_one(client: TestClient) -> None:
+    names = []
+    for size in ((400, 600), (3000, 4500)):
+        photo = picture(size, "JPEG", quality=90)
+        body = client.post("/api/outfits", files={"photo": photo}).json()
+        names.append([g["palette"][0]["name"] for g in body["garments"]])
+    assert names == [["red", "blue"]] * 2

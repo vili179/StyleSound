@@ -1,0 +1,572 @@
+[
+  {
+    "id": "black-jacket-1",
+    "outfit": "black-jacket",
+    "genre": "Electronic",
+    "matched": {
+      "file": "7453faf530de.m4a",
+      "song": "jamendo:1029945",
+      "title": "Submarine",
+      "artist": "Zeffon",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "a32cbbbb468e.m4a",
+      "song": "jamendo:1323797",
+      "title": "it's up to you",
+      "artist": "beat.dowsing",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "black-jacket-2",
+    "outfit": "black-jacket",
+    "genre": "Hip-hop",
+    "matched": {
+      "file": "a9042327097e.m4a",
+      "song": "jamendo:1343397",
+      "title": "Visions macabres feat. Dobé As et Faiko",
+      "artist": "Doctor Frost",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "cb349c459ba2.m4a",
+      "song": "jamendo:530905",
+      "title": "The World Is Yours Now",
+      "artist": "Artcrime a.k.a Circo Inverso",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "black-jacket-3",
+    "outfit": "black-jacket",
+    "genre": "Ambient",
+    "matched": {
+      "file": "6a4b4a15d250.m4a",
+      "song": "jamendo:1222933",
+      "title": "Downtempo Emotion Part1",
+      "artist": "SMAO",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "64f7595ee148.m4a",
+      "song": "jamendo:1179862",
+      "title": "End of summer",
+      "artist": "BFJazz",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "blue-dress-1",
+    "outfit": "blue-dress",
+    "genre": "Rock",
+    "matched": {
+      "file": "4e55faf5046b.m4a",
+      "song": "jamendo:1397149",
+      "title": "Positive Energy Always Reborn",
+      "artist": "Porrazzo",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "83d29ad6daaf.m4a",
+      "song": "jamendo:947797",
+      "title": "Prime à la casse",
+      "artist": "La Clic",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "blue-dress-2",
+    "outfit": "blue-dress",
+    "genre": "Folk",
+    "matched": {
+      "file": "98edb8e66a54.m4a",
+      "song": "jamendo:1158965",
+      "title": "Curses",
+      "artist": "Saint Jayne",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "e1dbaf9bc203.m4a",
+      "song": "jamendo:457238",
+      "title": "párvula",
+      "artist": "Ton",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "blue-dress-3",
+    "outfit": "blue-dress",
+    "genre": "Metal",
+    "matched": {
+      "file": "ab9fa942f876.m4a",
+      "song": "jamendo:1387997",
+      "title": "Dark Matter, Deep Mind",
+      "artist": "Sean T Wright",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "f65adb9a0899.m4a",
+      "song": "jamendo:1365049",
+      "title": "Antithesis (Leadzilla)",
+      "artist": "Sons of Soong",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "camel-coat-1",
+    "outfit": "camel-coat",
+    "genre": "Rock",
+    "matched": {
+      "file": "0bf4ff6ffbab.m4a",
+      "song": "jamendo:1356874",
+      "title": "Spacedust (Outro)",
+      "artist": "The Vow",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "11bac88d410f.m4a",
+      "song": "jamendo:1255638",
+      "title": "Tiina Lillak",
+      "artist": "On returning",
+      "license": "by"
+    }
+  },
+  {
+    "id": "camel-coat-2",
+    "outfit": "camel-coat",
+    "genre": "Ambient",
+    "matched": {
+      "file": "3d1936fcb7de.m4a",
+      "song": "jamendo:523753",
+      "title": "Human (Part2)",
+      "artist": "Human",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "de744e775cb5.m4a",
+      "song": "jamendo:1338745",
+      "title": "Background Ambient - 2",
+      "artist": "MuswayStudio",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "camel-coat-3",
+    "outfit": "camel-coat",
+    "genre": "Folk",
+    "matched": {
+      "file": "d52af16950ce.m4a",
+      "song": "jamendo:244797",
+      "title": "Red Castle",
+      "artist": "The Dada Weatherman",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "9b391ed3fad1.m4a",
+      "song": "jamendo:1159661",
+      "title": "The Gael",
+      "artist": "Ceilí Moss",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "floral-set-1",
+    "outfit": "floral-set",
+    "genre": "Hip-hop",
+    "matched": {
+      "file": "15cda2fa7d8b.m4a",
+      "song": "jamendo:698138",
+      "title": "Running after Me (Valium Mix)",
+      "artist": "Shanel",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "dbe0f9c80280.m4a",
+      "song": "jamendo:1064438",
+      "title": "03-Décision",
+      "artist": "Kesakoo",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "floral-set-2",
+    "outfit": "floral-set",
+    "genre": "Metal",
+    "matched": {
+      "file": "16447a3aba70.m4a",
+      "song": "jamendo:108453",
+      "title": "Fairies' Village",
+      "artist": "Fenrir",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "b5443d8fe032.m4a",
+      "song": "jamendo:9838",
+      "title": "Sacbredow",
+      "artist": "Countdown",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "floral-set-3",
+    "outfit": "floral-set",
+    "genre": "Classical",
+    "matched": {
+      "file": "85b7caad254e.m4a",
+      "song": "jamendo:1203874",
+      "title": "PAIO - Santa - no vocal",
+      "artist": "PAIO",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "434ec8a0285e.m4a",
+      "song": "jamendo:1128049",
+      "title": "J.S.Bach - Chorale setting \"Gib dich zufrieden und sei stille\" in F Major BWV 510",
+      "artist": "Frank Harper",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "orange-jacket-1",
+    "outfit": "orange-jacket",
+    "genre": "Ambient",
+    "matched": {
+      "file": "84d6b1c124df.m4a",
+      "song": "jamendo:1034238",
+      "title": "Reflections",
+      "artist": "EGA",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "204bea05ae26.m4a",
+      "song": "jamendo:1185653",
+      "title": "Not Only Words",
+      "artist": "Esther Garcia",
+      "license": "by-nc"
+    }
+  },
+  {
+    "id": "orange-jacket-2",
+    "outfit": "orange-jacket",
+    "genre": "Rock",
+    "matched": {
+      "file": "95b3787c275a.m4a",
+      "song": "jamendo:1265433",
+      "title": "So Far As I Know - Flying The Whales",
+      "artist": "So Far As I Know",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "f31b707cedff.m4a",
+      "song": "jamendo:21862",
+      "title": "Natura",
+      "artist": "The Menciales",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "orange-jacket-3",
+    "outfit": "orange-jacket",
+    "genre": "Metal",
+    "matched": {
+      "file": "b930c15a7e83.m4a",
+      "song": "jamendo:108451",
+      "title": "Elven Princess",
+      "artist": "Fenrir",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "9b92487f4677.m4a",
+      "song": "jamendo:1133345",
+      "title": "The Field",
+      "artist": "Yoan Marin",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "pink-dress-1",
+    "outfit": "pink-dress",
+    "genre": "Pop",
+    "matched": {
+      "file": "d982ea516000.m4a",
+      "song": "jamendo:7362",
+      "title": "Forgive Me",
+      "artist": "Steven Dunston",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "c101e77411ee.m4a",
+      "song": "jamendo:1217162",
+      "title": "Ocean Jet - Vengeance",
+      "artist": "Ocean Jet",
+      "license": "by"
+    }
+  },
+  {
+    "id": "pink-dress-2",
+    "outfit": "pink-dress",
+    "genre": "Metal",
+    "matched": {
+      "file": "2b57e6f2da7b.m4a",
+      "song": "jamendo:1112333",
+      "title": "Trundle",
+      "artist": "Podington Bear",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "9985217978ee.m4a",
+      "song": "jamendo:983938",
+      "title": "Firestorm",
+      "artist": "Alex Ananiev",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "pink-dress-3",
+    "outfit": "pink-dress",
+    "genre": "Ambient",
+    "matched": {
+      "file": "834ba81478b8.m4a",
+      "song": "jamendo:1079253",
+      "title": "Celestoria",
+      "artist": "PAIO",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "8cf6db312946.m4a",
+      "song": "jamendo:1108965",
+      "title": "Fragments of past - Part 4",
+      "artist": "A.L.O.N.E.",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "red-blazer-1",
+    "outfit": "red-blazer",
+    "genre": "Folk",
+    "matched": {
+      "file": "204cf25ea0cc.m4a",
+      "song": "jamendo:1157349",
+      "title": "A Traves del Viento",
+      "artist": "Samuel Martinez",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "7664bb591ed9.m4a",
+      "song": "jamendo:134738",
+      "title": "A Place Of My Own",
+      "artist": "Racecar",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "red-blazer-2",
+    "outfit": "red-blazer",
+    "genre": "Electronic",
+    "matched": {
+      "file": "42a094deaca7.m4a",
+      "song": "jamendo:1396074",
+      "title": "Control",
+      "artist": "[dK]",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "575f303f1128.m4a",
+      "song": "jamendo:1285753",
+      "title": "02 - Psychadelik Pedestrian - Another Boring Lunchtime By The Window Until...",
+      "artist": "Psychadelik Pedestrian",
+      "license": "by-nc"
+    }
+  },
+  {
+    "id": "red-blazer-3",
+    "outfit": "red-blazer",
+    "genre": "Classical",
+    "matched": {
+      "file": "b9ea030fe53f.m4a",
+      "song": "jamendo:618545",
+      "title": "Not Time for Games",
+      "artist": "Alexandr Ossipov production music",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "f24c566df231.m4a",
+      "song": "jamendo:825253",
+      "title": "Sail Parade H-dur",
+      "artist": "HEINZ ALMSTEDT",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "striped-sweater-1",
+    "outfit": "striped-sweater",
+    "genre": "Ambient",
+    "matched": {
+      "file": "16100e13899e.m4a",
+      "song": "jamendo:976774",
+      "title": "Moments",
+      "artist": "Disconauts Music Production",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "7d4f75b2c9af.m4a",
+      "song": "jamendo:1166105",
+      "title": "Heart Stopping Lies (Instrumental)",
+      "artist": "Kara Square",
+      "license": "by-nc"
+    }
+  },
+  {
+    "id": "striped-sweater-2",
+    "outfit": "striped-sweater",
+    "genre": "Folk",
+    "matched": {
+      "file": "a20c81bb2669.m4a",
+      "song": "jamendo:1179162",
+      "title": "April",
+      "artist": "Esther Garcia",
+      "license": "by-nc"
+    },
+    "random": {
+      "file": "211ee7e02481.m4a",
+      "song": "jamendo:1223149",
+      "title": "Make It Right",
+      "artist": "Mirva",
+      "license": "by"
+    }
+  },
+  {
+    "id": "striped-sweater-3",
+    "outfit": "striped-sweater",
+    "genre": "Hip-hop",
+    "matched": {
+      "file": "f286e143aaf9.m4a",
+      "song": "jamendo:1350851",
+      "title": "new moon",
+      "artist": "Tet production",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "40def0f85aef.m4a",
+      "song": "jamendo:1342153",
+      "title": "give me up",
+      "artist": "Naturalbodyartist",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "white-tee-jeans-1",
+    "outfit": "white-tee-jeans",
+    "genre": "Classical",
+    "matched": {
+      "file": "1c3c716a485f.m4a",
+      "song": "jamendo:350362",
+      "title": "Tenebres (nouvelle version)",
+      "artist": "Etienne Gervot",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "92600b409feb.m4a",
+      "song": "jamendo:961605",
+      "title": "Forgiveness",
+      "artist": "Laurent Danis",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "white-tee-jeans-2",
+    "outfit": "white-tee-jeans",
+    "genre": "Metal",
+    "matched": {
+      "file": "8c0ad84dce5b.m4a",
+      "song": "jamendo:1112338",
+      "title": "Alien Village & Flute Solo",
+      "artist": "Podington Bear",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "4cb5a1291b25.m4a",
+      "song": "jamendo:1096133",
+      "title": "Radio Noiseville -I wander and the chasm hides me",
+      "artist": "Radio Noiseville",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "white-tee-jeans-3",
+    "outfit": "white-tee-jeans",
+    "genre": "Electronic",
+    "matched": {
+      "file": "ea001b1aeace.m4a",
+      "song": "jamendo:1333597",
+      "title": "Sweet sex on the river bank",
+      "artist": "Reip",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "0cbe67fef11c.m4a",
+      "song": "jamendo:1420497",
+      "title": "No More",
+      "artist": "Soulful Women",
+      "license": "by-nc"
+    }
+  },
+  {
+    "id": "yellow-wrap-skirt-1",
+    "outfit": "yellow-wrap-skirt",
+    "genre": "Hip-hop",
+    "matched": {
+      "file": "31e992470b0b.m4a",
+      "song": "jamendo:1105661",
+      "title": "Улыбнешьсянеповершь (при участии Lodoss)",
+      "artist": "Mart Darmiru",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "d249e012c576.m4a",
+      "song": "jamendo:1340797",
+      "title": "Starjam - West Coast (with Malk)",
+      "artist": "Starjam",
+      "license": "by"
+    }
+  },
+  {
+    "id": "yellow-wrap-skirt-2",
+    "outfit": "yellow-wrap-skirt",
+    "genre": "Rock",
+    "matched": {
+      "file": "18905d833525.m4a",
+      "song": "jamendo:604697",
+      "title": "My Soul Bleeding",
+      "artist": "Sean T Wright",
+      "license": "by"
+    },
+    "random": {
+      "file": "5bbb0e8063bb.m4a",
+      "song": "jamendo:1040562",
+      "title": "Inertie",
+      "artist": "Lezath",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "yellow-wrap-skirt-3",
+    "outfit": "yellow-wrap-skirt",
+    "genre": "Folk",
+    "matched": {
+      "file": "caa15adb0485.m4a",
+      "song": "jamendo:1159745",
+      "title": "the next market day",
+      "artist": "Ceilí Moss",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "9068cb6d3ffd.m4a",
+      "song": "jamendo:1165474",
+      "title": "Lucky",
+      "artist": "Kara Square",
+      "license": "by-nc"
+    }
+  }
+]

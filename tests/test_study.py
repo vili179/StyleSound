@@ -1,0 +1,150 @@
+import random
+import uuid
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta, tzinfo
+from importlib import resources
+from typing import Any
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+
+from stylesound import study
+from stylesound.study import (
+    ROUNDS,
+    UnknownRoundError,
+    draw,
+    interval,
+    load_pairs,
+    open_ballot,
+    results,
+    vote,
+)
+from tests.conftest import DATABASE_URL
+
+Database = psycopg.Connection[Any]
+PAIRS = load_pairs()
+
+
+def test_the_published_pairs_are_complete() -> None:
+    clips = [clip for pair in PAIRS.values() for clip in (pair.matched, pair.random)]
+    assert Counter(pair.outfit for pair in PAIRS.values()).most_common()[-1][1] == 3
+    assert len({clip.song for clip in clips}) == len({clip.file for clip in clips}) == 60
+    folder = resources.files("stylesound") / "static/study"
+    assert all((folder / "clips" / clip.file).is_file() for clip in clips)
+    assert all((folder / "photos" / f"{pair.outfit}.jpg").is_file() for pair in PAIRS.values())
+    assert all(clip.license in {"by", "by-sa", "by-nc", "by-nc-sa"} for clip in clips)
+
+
+def test_a_voter_sees_each_outfit_once_and_sides_are_balanced() -> None:
+    rng = random.Random(0)
+    sides: Counter[str] = Counter()
+    for _ in range(400):
+        rounds = draw(list(PAIRS.values()), ROUNDS, rng)
+        assert len({pair.outfit for pair, _ in rounds}) == ROUNDS
+        sides.update(side for _, side in rounds)
+    assert abs(sides["a"] - sides["b"]) < 200  # Four standard deviations of 2,000 coin flips.
+
+
+def test_coming_back_continues_the_same_ballot(connection: Database) -> None:
+    voter = uuid.uuid4()
+    first = open_ballot(connection, voter, PAIRS)
+    vote(connection, voter, first[0].place, "b")
+    second = open_ballot(connection, voter, PAIRS)
+    assert [(r.a, r.b) for r in second] == [(r.a, r.b) for r in first]
+    assert [r.answered for r in second] == [True] + [False] * (ROUNDS - 1)
+
+
+def test_two_tabs_share_one_ballot(connection: Database) -> None:
+    assert DATABASE_URL
+    voter = uuid.uuid4()
+
+    def enter(_: int) -> list[str]:
+        with psycopg.connect(DATABASE_URL) as own:
+            return [r.a.file for r in open_ballot(own, voter, PAIRS)]
+
+    with ThreadPoolExecutor(8) as pool:
+        ballots = list(pool.map(enter, range(8)))
+    assert all(ballot == ballots[0] for ballot in ballots)
+
+
+def test_only_the_first_vote_counts(connection: Database) -> None:
+    voter = uuid.uuid4()
+    open_ballot(connection, voter, PAIRS)
+    vote(connection, voter, 0, "a")
+    vote(connection, voter, 0, "b")
+    assert connection.execute("SELECT choice FROM ballots WHERE place = 0").fetchone() == ("a",)
+
+
+def test_voting_without_a_ballot(connection: Database) -> None:
+    with pytest.raises(UnknownRoundError):
+        vote(connection, uuid.uuid4(), 0, "a")
+
+
+def test_the_page_cannot_tell_which_song_was_matched(client: TestClient) -> None:
+    voter = str(uuid.uuid4())
+    rounds = client.post("/api/study", json={"voter": voter}).json()
+    assert len(rounds) == ROUNDS
+    assert set(rounds[0]) == {"place", "photo", "a", "b", "answered"}
+    for name in ("photo", "a", "b"):
+        assert client.get(f"/study/{rounds[0][name]}").status_code == 200
+    assert client.put(f"/api/study/{voter}/0", json={"choice": "a"}).content == b""
+    assert client.put(f"/api/study/{voter}/9", json={"choice": "a"}).status_code == 404
+    assert client.put(f"/api/study/{voter}/1", json={"choice": "c"}).status_code == 422
+
+
+def test_credits_name_every_song_and_no_answers(client: TestClient) -> None:
+    credits = client.get("/api/study/credits").json()
+    assert len(credits) == 60
+    assert set(credits[0]) == {"title", "artist", "license", "url"}
+
+
+def test_the_interval_counts_people_and_not_votes() -> None:
+    """Ten people who each always agree with themselves say less than fifty who don't."""
+    stubborn = [[i % 2 == 0] * 5 for i in range(10)]
+    mixed = [[i % 2 == 0] for i in range(50)]
+    wide, narrow = interval(stubborn), interval(mixed)
+    assert wide[1] - wide[0] > 1.5 * (narrow[1] - narrow[0])
+
+
+def test_results_count_choices_of_the_matched_song(connection: Database) -> None:
+    assert results(connection, PAIRS) is None
+    for _ in range(4):
+        voter = uuid.uuid4()
+        open_ballot(connection, voter, PAIRS)
+        for place in range(3):
+            row = connection.execute(
+                "SELECT matched_side FROM ballots WHERE voter = %s AND place = %s", (voter, place)
+            ).fetchone()
+            assert row is not None
+            vote(connection, voter, place, row[0] if place else {"a": "b", "b": "a"}[row[0]])
+    found = results(connection, PAIRS)
+    assert found is not None
+    assert (found.voters, found.votes, found.matched_chosen, found.share) == (4, 12, 8, 0.667)
+    assert sum(tally.shown for tally in found.by_outfit.values()) == 12
+    assert sum(tally.matched_chosen for tally in found.by_genre.values()) == 8
+
+
+def test_the_result_stays_hidden_until_voting_closes(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    voter = str(uuid.uuid4())
+    client.post("/api/study", json={"voter": voter})
+    client.put(f"/api/study/{voter}/0", json={"choice": "a"})
+    now = datetime.now(UTC)
+    monkeypatch.setattr(study, "CLOSES", now + timedelta(days=1))
+    early = client.get("/api/study/results").json()
+    assert set(early) == {"voters", "votes", "result_from"}
+    assert early["votes"] == 1
+
+    monkeypatch.setattr(study, "CLOSES", now + timedelta(seconds=30))
+    monkeypatch.setattr("stylesound.api.datetime", _Later)
+    assert client.get("/api/study/results").json()["votes"] == 1
+    assert "share" in client.get("/api/study/results").json()
+
+
+class _Later(datetime):
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> "_Later":
+        return cls.fromtimestamp(datetime.now(tz).timestamp() + 60, tz)

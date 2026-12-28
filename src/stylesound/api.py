@@ -7,6 +7,7 @@ import threading
 import warnings
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 from uuid import UUID
@@ -19,12 +20,16 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from psycopg import Connection, OperationalError
 from psycopg_pool import ConnectionPool, PoolTimeout
 from pydantic import BaseModel, Field
+from starlette.datastructures import Headers
+from starlette.formparsers import MultiPartParser
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
-from . import songs
+from . import songs, study
 from .color import ColorName, lab_to_hex, name_color
 from .genres import GENRES
-from .mood import Mood, describe
-from .outfit import NoClothesFoundError, analyze, garment_palettes, shrink
+from .mood import Mood, compare, describe
+from .outfit import MAX_SIDE, NoClothesFoundError, analyze, garment_palettes, shrink
 from .palette import Swatch
 from .vision import Garment, GarmentFinder, OnnxGarmentFinder
 
@@ -32,6 +37,32 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 # A decoded 50-megapixel photo takes about 150 MB, so only a few may be open at once.
 _DECODE_SLOTS = threading.BoundedSemaphore(2)
+
+# Starlette moves uploads above 1 MB to a temporary file. Photos must stay in memory, as the
+# page promises; the body limit below keeps that affordable.
+MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES + 1
+_MULTIPART_OVERHEAD = 4096
+
+
+class LimitBody:
+    """Refuse large bodies before reading them. The form parser would read them to the end."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["method"] in ("POST", "PUT"):
+            length = Headers(scope=scope).get("content-length", "")
+            problem = None
+            if not length.isdecimal():
+                problem = JSONResponse({"detail": "Content-Length is required."}, 411)
+            elif int(length) > MAX_UPLOAD_BYTES + _MULTIPART_OVERHEAD:
+                problem = JSONResponse({"detail": "The photo is larger than 10 MB."}, 413)
+            if problem:
+                await problem(scope, receive, send)
+                return
+        await self._app(scope, receive, send)
+
 
 Unit = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
 
@@ -70,46 +101,65 @@ class OutfitBody(BaseModel):
 
 
 class SongBody(BaseModel):
-    id: int
+    id: str
     title: str
     artist: str
-    license: str
+    year: int | None
     tags: list[str]
     genres: list[str]
+    license: str | None = Field(description="Creative Commons licence of an independent song")
+    comparison: str = Field(description="How the song's mood sits next to the outfit's")
+    video: str | None = Field(description="YouTube video id, for the official embedded player")
     url: str
 
     @classmethod
-    def of(cls, song: songs.Song) -> "SongBody":
-        return cls(**vars(song), url=f"https://www.jamendo.com/track/{song.id}")
+    def of(cls, song: songs.Song, outfit: Mood) -> "SongBody":
+        source, key = song.id.split(":", 1)
+        video = key if source == "youtube" else None
+        return cls(
+            **{name: getattr(song, name) for name in cls.model_fields if hasattr(song, name)},
+            comparison=compare(song.mood, outfit),
+            video=video,
+            url=f"https://www.youtube.com/watch?v={key}"
+            if video
+            else f"https://www.jamendo.com/track/{key}",
+        )
 
 
-class TrialRequest(BaseModel):
-    mood: MoodBody
-    genre: str | None = None
-    rater: UUID
+class GenresBody(BaseModel):
+    known: list[str]
+    independent: list[str]
 
 
-class BlindSong(BaseModel):
-    """A song without its tags, which would give away the matched side."""
+class BallotRequest(BaseModel):
+    voter: UUID
 
+
+class RoundBody(BaseModel):
+    """One comparison. It does not say which song was matched, and neither do file names."""
+
+    place: int
+    photo: str
+    a: str
+    b: str
+    answered: bool
+
+
+class ChoiceRequest(BaseModel):
+    choice: study.Side
+
+
+class TurnoutBody(BaseModel):
+    voters: int
+    votes: int
+    result_from: datetime
+
+
+class CreditBody(BaseModel):
     title: str
     artist: str
     license: str
     url: str
-
-
-class TrialBody(BaseModel):
-    id: UUID
-    a: list[BlindSong]
-    b: list[BlindSong]
-
-
-class VoteRequest(BaseModel):
-    choice: songs.Choice
-
-
-class VoteBody(BaseModel):
-    matched_side: songs.Side
 
 
 def _check_genre(genre: str | None) -> None:
@@ -125,6 +175,8 @@ def _open_photo(data: bytes) -> Image.Image:
             image = Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"])
         if image.width * image.height > MAX_PIXELS:
             raise HTTPException(413, "The photo has more than 50 megapixels.")
+        # Lets the JPEG decoder skip detail that shrink() would throw away. No effect on PNG.
+        image.draft("RGB", (2 * MAX_SIDE, 2 * MAX_SIDE))
         # Phones store portrait photos sideways with a rotation flag.
         return shrink(ImageOps.exif_transpose(image))
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as error:
@@ -162,7 +214,9 @@ def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
             app.state.pool = pool
             yield
 
+    pairs = study.load_pairs()
     app = FastAPI(title="StyleSound", lifespan=lifespan)
+    app.add_middleware(LimitBody)
 
     @app.get("/healthz")
     def health(database: Database) -> dict[str, int]:
@@ -173,19 +227,19 @@ def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
         return {"songs": row[0]}
 
     @app.get("/api/genres")
-    def genres() -> list[str]:
-        return list(GENRES)
+    def genres(database: Database) -> GenresBody:
+        return GenresBody(
+            known=songs.genres(database, known=True),
+            independent=songs.genres(database, known=False),
+        )
 
     # Plain functions, not coroutines: FastAPI runs them in threads, so a slow photo or
     # query does not hold up other requests.
     @app.post("/api/outfits")
     def outfits(photo: UploadFile) -> OutfitBody:
         """Find the clothes in a photo. The photo is processed in memory and never stored."""
-        data = photo.file.read(MAX_UPLOAD_BYTES + 1)
-        if len(data) > MAX_UPLOAD_BYTES:
-            raise HTTPException(413, "The photo is larger than 10 MB.")
         with _DECODE_SLOTS:
-            image = _open_photo(data)
+            image = _open_photo(photo.file.read())
         labels = finder.find(image)
         mask = labels > 0
         try:
@@ -210,33 +264,58 @@ def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
         database: Database,
         valence: Annotated[float, Query(ge=-1, le=1, allow_inf_nan=False)],
         arousal: Annotated[float, Query(ge=-1, le=1, allow_inf_nan=False)],
+        known: bool = True,
         genre: str | None = None,
         seed: Annotated[int, Query(ge=0, lt=2**31)] = 0,
     ) -> list[SongBody]:
         _check_genre(genre)
+        mood = Mood(valence, arousal)
         return [
-            SongBody.of(s) for s in songs.match(database, Mood(valence, arousal), genre, seed=seed)
+            SongBody.of(song, mood) for song in songs.match(database, mood, genre, known, seed=seed)
         ]
 
-    @app.post("/api/trials", status_code=201)
-    def start_trial(body: TrialRequest, database: Database) -> TrialBody:
-        """Start a blind comparison. The response does not say which side was matched."""
-        _check_genre(body.genre)
-        trial = songs.start_trial(database, body.mood.to_mood(), body.genre, body.rater)
+    @app.post("/api/study")
+    def open_ballot(body: BallotRequest, database: Database) -> list[RoundBody]:
+        """Start the blind test, or continue it when this voter has been here before."""
+        return [
+            RoundBody(
+                place=r.place,
+                photo=f"photos/{r.outfit}.jpg",
+                a=f"clips/{r.a.file}",
+                b=f"clips/{r.b.file}",
+                answered=r.answered,
+            )
+            for r in study.open_ballot(database, body.voter, pairs)
+        ]
 
-        def blind(side: list[songs.Song]) -> list[BlindSong]:
-            return [BlindSong(**SongBody.of(song).model_dump()) for song in side]
-
-        return TrialBody(id=trial.id, a=blind(trial.a), b=blind(trial.b))
-
-    @app.post("/api/trials/{trial}/vote")
-    def vote(trial: UUID, body: VoteRequest, database: Database) -> VoteBody:
+    @app.put("/api/study/{voter}/{place}", status_code=204)
+    def vote(voter: UUID, place: int, body: ChoiceRequest, database: Database) -> None:
         try:
-            return VoteBody(matched_side=songs.vote(database, trial, body.choice))
-        except songs.TrialNotFoundError as error:
+            study.vote(database, voter, place, body.choice)
+        except study.UnknownRoundError as error:
             raise HTTPException(404, "No such comparison.") from error
-        except songs.AlreadyVotedError as error:
-            raise HTTPException(409, "This comparison already has a vote.") from error
+
+    @app.get("/api/study/results")
+    def study_results(database: Database) -> TurnoutBody | study.Results | None:
+        """Show only the number of votes until voting closes, then the full result."""
+        if datetime.now(UTC) >= study.CLOSES:
+            return study.results(database, pairs)
+        voters, votes = study.turnout(database)
+        return TurnoutBody(voters=voters, votes=votes, result_from=study.CLOSES)
+
+    @app.get("/api/study/credits")
+    def credits() -> list[CreditBody]:
+        """List every song in the blind test, sorted so the order gives nothing away."""
+        clips = [clip for pair in pairs.values() for clip in (pair.matched, pair.random)]
+        return [
+            CreditBody(
+                title=clip.title,
+                artist=clip.artist,
+                license=clip.license,
+                url=f"https://www.jamendo.com/track/{clip.song.removeprefix('jamendo:')}",
+            )
+            for clip in sorted(clips, key=lambda clip: (clip.artist, clip.title))
+        ]
 
     static = Path(__file__).parent / "static"
     app.mount("/", StaticFiles(directory=static, html=True), name="static")
@@ -246,5 +325,5 @@ def create_app(database_url: str, finder: GarmentFinder) -> FastAPI:
 def from_environment() -> FastAPI:
     """Entry point for uvicorn --factory."""
     model = Path(os.environ.get("MODEL_PATH", "models/garments.onnx"))
-    threads = int(os.environ.get("MODEL_THREADS", "2"))
+    threads = int(os.environ.get("MODEL_THREADS", "1"))
     return create_app(os.environ["DATABASE_URL"], OnnxGarmentFinder(model, threads))
