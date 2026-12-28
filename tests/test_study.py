@@ -1,9 +1,11 @@
+import hashlib
 import random
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta, tzinfo
 from importlib import resources
+from pathlib import Path
 from typing import Any
 
 import psycopg
@@ -165,3 +167,17 @@ class _Later(datetime):
     @classmethod
     def now(cls, tz: tzinfo | None = None) -> "_Later":
         return cls.fromtimestamp(datetime.now(tz).timestamp() + 60, tz)
+
+
+def test_the_voting_page_does_not_change_while_votes_are_open() -> None:
+    """Every push to main is deployed, so a change here would reach voters halfway through.
+
+    Remove this test after `CLOSES`.
+    """
+    package = Path("src/stylesound")
+    pages = [p for p in (package / "static/study").rglob("*") if p.is_file()]
+    digest = hashlib.sha256()
+    for path in sorted([*pages, package / "study.json"]):
+        if path.name != "credits.html":
+            digest.update(path.relative_to(package).as_posix().encode() + path.read_bytes())
+    assert digest.hexdigest() == "c2c24fa85086fe73fed225ebe95a0a7fdf536dfcb009248f2498bd392acc5759"

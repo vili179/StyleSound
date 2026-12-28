@@ -28,6 +28,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from . import songs, study
 from .color import lab_to_hex, shown_name
 from .genres import GENRES
+from .light import neutralize
 from .mood import Mood, compare, describe
 from .outfit import MAX_SIDE, NoClothesFoundError, analyze, garment_palettes, shrink
 from .palette import Swatch, extract_palette
@@ -265,21 +266,22 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
         """Find the clothes in a photo. The photo is processed in memory and never stored."""
         with _DECODE_SLOTS:
             image = _open_photo(photo.file.read())
-        labels = finder.find(image)
-        mask = labels > 0
+        clothes = finder.find(image)
+        mask = clothes.labels > 0
+        more = extras.find(image)
+        image = neutralize(image, mask)
         try:
-            outfit = analyze(image, mask)
+            outfit = analyze(image, mask, clothes.sure)
         except NoClothesFoundError as error:
             raise HTTPException(
                 422, "No clothes found. Try a photo that shows more of them."
             ) from error
-        more = extras.find(image)
         pixels = np.asarray(image)
         return OutfitBody(
             palette=[SwatchBody.of(s) for s in outfit.palette],
             garments=[
                 GarmentBody(kind=kind, palette=[SwatchBody.of(s) for s in palette])
-                for kind, palette in garment_palettes(image, labels).items()
+                for kind, palette in garment_palettes(image, clothes).items()
             ],
             accessories=[
                 AccessoryBody(kind=kind, color=SwatchBody.of(color))

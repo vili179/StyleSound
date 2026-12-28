@@ -51,7 +51,7 @@ def test_every_color_gets_a_known_name() -> None:
 
 @pytest.mark.parametrize(
     ("value", "name"),
-    [("#f5e6d8", "beige"), ("#d8c3a5", "beige"), ("#a0a4a8", "gray"), ("#d69004", "yellow")],
+    [("#f5e6d8", "cream"), ("#d8c3a5", "beige"), ("#a0a4a8", "gray"), ("#d69004", "yellow")],
 )
 def test_words_shown_to_people(value: str, name: str) -> None:
     assert shown_name(hex_to_lab(value)) == name

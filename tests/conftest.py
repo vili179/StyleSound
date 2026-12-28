@@ -11,7 +11,7 @@ from PIL import Image
 from stylesound.api import create_app
 from stylesound.mood import tags_mood
 from stylesound.songs import create_schema
-from stylesound.vision import Extras, LabelMap
+from stylesound.vision import Clothes, Extras
 
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
@@ -64,15 +64,16 @@ def connection() -> Iterator[psycopg.Connection[Any]]:
 class FakeFinder:
     """Calls the upper half of the photo a top and the lower half trousers."""
 
-    def find(self, image: Image.Image) -> LabelMap:
+    def find(self, image: Image.Image) -> Clothes:
         labels = np.ones((image.height, image.width), dtype=np.uint8)
         labels[image.height // 2 :] = 2
-        return labels
+        return Clothes(labels, labels > 0)
 
 
 class NothingFinder:
-    def find(self, image: Image.Image) -> LabelMap:
-        return np.zeros((image.height, image.width), dtype=np.uint8)
+    def find(self, image: Image.Image) -> Clothes:
+        labels = np.zeros((image.height, image.width), dtype=np.uint8)
+        return Clothes(labels, labels > 0)
 
 
 class FakeExtras:

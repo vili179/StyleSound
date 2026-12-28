@@ -1,0 +1,36 @@
+{
+  "split": "test",
+  "photos": 957,
+  "none": {
+    "before": 858,
+    "after": 840
+  },
+  "warm": {
+    "before": 578,
+    "after": 746
+  },
+  "very warm": {
+    "before": 368,
+    "after": 679
+  },
+  "cool": {
+    "before": 653,
+    "after": 677
+  },
+  "green": {
+    "before": 669,
+    "after": 683
+  },
+  "pink": {
+    "before": 592,
+    "after": 662
+  },
+  "background pixels, before": {
+    "mean_share": 0.0479,
+    "photos_above_10_percent": 110
+  },
+  "background pixels, after": {
+    "mean_share": 0.0359,
+    "photos_above_10_percent": 74
+  }
+}

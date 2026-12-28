@@ -27,40 +27,40 @@
     "mean_iou": 0.843,
     "median_iou": 0.915,
     "photos_with_iou_below_0.5": 62,
-    "same_color_name": 841,
-    "same_color_rate": 0.879,
+    "same_color_name": 839,
+    "same_color_rate": 0.877,
     "same_color_interval_95": [
-      0.857,
-      0.898
+      0.854,
+      0.896
     ],
     "no_answer": 5,
-    "median_color_error": 0.7
+    "median_color_error": 0.71
   },
   "center_crop": {
     "mean_iou": 0.369,
     "median_iou": 0.37,
     "photos_with_iou_below_0.5": 731,
-    "same_color_name": 543,
-    "same_color_rate": 0.567,
+    "same_color_name": 538,
+    "same_color_rate": 0.562,
     "same_color_interval_95": [
-      0.536,
-      0.598
+      0.531,
+      0.593
     ],
     "no_answer": 0,
-    "median_color_error": 7.02
+    "median_color_error": 7.36
   },
   "whole_photo": {
     "mean_iou": 0.137,
     "median_iou": 0.122,
     "photos_with_iou_below_0.5": 957,
-    "same_color_name": 261,
-    "same_color_rate": 0.273,
+    "same_color_name": 256,
+    "same_color_rate": 0.268,
     "same_color_interval_95": [
-      0.245,
-      0.302
+      0.24,
+      0.296
     ],
     "no_answer": 0,
-    "median_color_error": 40.61
+    "median_color_error": 41.09
   },
   "fine_tuned_vs_pretrained": {
     "mean_iou_difference": -0.009,
@@ -68,17 +68,17 @@
       -0.019,
       0.002
     ],
-    "color_right_only_fine_tuned": 62,
-    "color_right_only_pretrained": 45
+    "color_right_only_fine_tuned": 66,
+    "color_right_only_pretrained": 47
   },
   "raw_reference_mood": {
     "mean": [
-      -0.26,
-      -0.42
+      -0.263,
+      -0.424
     ],
     "standard_deviation": [
-      0.378,
-      0.251
+      0.376,
+      0.25
     ]
   }
 }

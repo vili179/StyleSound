@@ -15,7 +15,7 @@ PHOTOS = Path("tests/photos")
 
 def test_garments_are_told_apart() -> None:
     image = Image.open(PHOTOS / "orange-jacket.jpg").convert("RGB")
-    labels = OnnxGarmentFinder(MODELS / "garments.onnx").find(image)
+    labels = OnnxGarmentFinder(MODELS / "garments.onnx").find(image).labels
     assert labels.shape == (image.height, image.width)
     height = {
         name: (labels == i).nonzero()[0].mean() for i, name in enumerate(GARMENTS, 1) if i < 3

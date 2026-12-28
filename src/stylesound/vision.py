@@ -16,22 +16,37 @@ GARMENTS: tuple[Garment, ...] = ("top", "bottom", "full")
 LabelMap = NDArray[np.uint8]
 
 
+# How sure the model must be that a pixel is clothing before its color counts. Chosen on the
+# development photos: background colors get in less often, and few garments are lost.
+_SURE = 0.7
+
+
+@dataclass(frozen=True)
+class Clothes:
+    labels: LabelMap
+    """0 for background, otherwise 1 + the index in GARMENTS."""
+    sure: NDArray[np.bool_]
+    """Pixels that can be trusted for color: no shadows on a wall, no gaps between arms."""
+
+
 class GarmentFinder(Protocol):
-    def find(self, image: Image.Image) -> LabelMap:
-        """Label each pixel: 0 for background, otherwise 1 + the index in GARMENTS."""
-        ...
+    def find(self, image: Image.Image) -> Clothes: ...
 
 
-def argmax_at(scores: NDArray[np.float32], size: tuple[int, int]) -> LabelMap:
+def read_scores(scores: NDArray[np.float32], size: tuple[int, int]) -> Clothes:
     """Scale (classes, H, W) scores to a (width, height) size, then pick the best class.
 
     Scaling the scores and not the finished labels keeps outlines smooth.
     """
-    layers = [
-        np.asarray(Image.fromarray(layer).resize(size, Image.Resampling.BILINEAR))
-        for layer in scores
-    ]
-    return np.argmax(np.stack(layers), axis=0).astype(np.uint8)
+    layers = np.stack(
+        [
+            np.asarray(Image.fromarray(layer).resize(size, Image.Resampling.BILINEAR))
+            for layer in scores
+        ]
+    )
+    chances = np.exp(layers - layers.max(axis=0))
+    background = chances[0] / chances.sum(axis=0)
+    return Clothes(np.argmax(layers, axis=0).astype(np.uint8), background <= 1 - _SURE)
 
 
 def _session(model_path: Path, threads: int) -> ort.InferenceSession:
@@ -63,8 +78,8 @@ class OnnxGarmentFinder:
     def scores(self, image: Image.Image) -> NDArray[np.float32]:
         return _run(self._session, image)[0]
 
-    def find(self, image: Image.Image) -> LabelMap:
-        return argmax_at(self.scores(image), image.size)
+    def find(self, image: Image.Image) -> Clothes:
+        return read_scores(self.scores(image), image.size)
 
 
 Accessory = Literal["hat", "glasses", "bag", "shoes"]

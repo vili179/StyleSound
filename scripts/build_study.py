@@ -19,6 +19,7 @@ import psycopg
 from PIL import Image
 
 from stylesound import songs
+from stylesound.light import neutralize
 from stylesound.outfit import analyze, shrink
 from stylesound.songs import Song
 from stylesound.study import Clip, Pair
@@ -126,7 +127,9 @@ def main() -> None:
 
         for photo in sorted((STUDY / "photos").glob("*.jpg")):
             image = shrink(Image.open(photo))
-            mood = analyze(image, finder.find(image) > 0).mood
+            clothes = finder.find(image)
+            mask = clothes.labels > 0
+            mood = analyze(neutralize(image, mask), mask, clothes.sure).mood
             for number, genre in enumerate(rng.sample(genres, PAIRS_PER_OUTFIT)):
                 seed = rng.randrange(2**31)
                 (matched,) = songs.match(connection, mood, genre, False, 1, seed, list(excluded))
