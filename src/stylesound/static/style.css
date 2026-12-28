@@ -233,6 +233,7 @@ button:disabled {
 }
 .look .small {
   text-align: center;
+  text-wrap: balance;
 }
 
 /* The museum's wall label beside the exhibit. */

@@ -29,7 +29,7 @@ from .model import GarmentNet
 from .train import DATA, MODEL
 
 QUANTIZED = MODEL.with_name("garments.int8.onnx")
-PHOTO = Path("src/stylesound/static/samples/orange-jacket.jpg")
+PHOTO = Path("tests/photos/orange-jacket.jpg")
 RESULT = Path("docs/results/speed.json")
 WARM_UP, RUNS = 20, 200
 CLIENTS, SECONDS = 8, 12

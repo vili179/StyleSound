@@ -71,6 +71,9 @@ class LimitBody:
         await self._app(scope, receive, send)
 
 
+# Lab lightness. Through clear lenses the "colour of the glasses" is the colour of the face.
+_CLEAR_LENSES = 45
+
 Unit = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
 
 
@@ -271,8 +274,10 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
                 for kind, palette in garment_palettes(image, labels).items()
             ],
             accessories=[
-                AccessoryBody(kind=kind, color=SwatchBody.of(extract_palette(pixels, where)[0]))
+                AccessoryBody(kind=kind, color=SwatchBody.of(color))
                 for kind, where in more.accessories.items()
+                for color in extract_palette(pixels, where)[:1]
+                if not (kind == "glasses" and color.lab[0] > _CLEAR_LENSES)
             ],
             knit=more.knit,
             mood=MoodBody(valence=outfit.mood.valence, arousal=outfit.mood.arousal),
@@ -321,7 +326,7 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
         """Show only the number of votes until voting closes, then the full result."""
         if datetime.now(UTC) >= study.CLOSES:
             return study.results(database, pairs)
-        voters, votes = study.turnout(database)
+        voters, votes = study.turnout(database, pairs)
         return TurnoutBody(voters=voters, votes=votes, result_from=study.CLOSES)
 
     @app.get("/api/study/credits")
