@@ -113,6 +113,10 @@ about 78 of 108 ms. Rewriting the k-means distance step as one matrix product fi
 The accessory model costs 40% of the throughput. That is acceptable for a demo with few visitors,
 and it can be left out where it is not.
 
+Keeping the light and background out of the colors costs about 6%. Old and new code were run in turn
+on the same machine on December 28, twice each: 44.6 and 44.8 requests per second before, 41.5 and
+42.7 after. The machine was faster that day than for the table, so only the difference counts.
+
 The tables use `speed_garments_only.json`, measured with the model trained on 5,700 photos. The
 final one has the same structure and size. The last row is in `speed.json`.
 
