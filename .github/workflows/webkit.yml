@@ -1,0 +1,12 @@
+name: WebKit check
+on: { push: { branches: [check-webkit] } }
+permissions: { contents: read }
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --wait web
+      - run: cd /tmp && npm init -y >/dev/null && npm install playwright && npx playwright install --with-deps webkit
+      - run: cp tests/browser/*.cjs /tmp/ && cd /tmp && BASE=http://127.0.0.1:8000 ENGINE=webkit node pick.cjs && BASE=http://127.0.0.1:8000 ENGINE=webkit node half.cjs
