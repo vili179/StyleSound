@@ -23,16 +23,20 @@ It takes about two minutes.
 - **Outfits:** ten styled photos in a real place, the kind people post with music. Five show
   menswear and five womenswear, across tailoring, sporty and casual. Chosen by hand for a
   spread of colors before any songs were drawn.
-- **Songs:** 444 calmer tracks from the MTG-Jamendo dataset, by independent artists, so few voters
-  will know a song already. 766 tracks in 12 of its 100 audio folders (folders drawn at random)
-  can be placed by StyleSound and have a license that allows excerpts. Two rules then removed the
-  noisy ones, before any pair was drawn:
-  1. every track tagged metal, heavy metal, hard, hard rock, punk rock, grunge, industrial,
-     dubstep, drum and bass, or experimental;
-  2. of the rest, the third with the largest share of sound energy above 2 kHz in the clip,
+- **Who it is for:** people around twenty who post their outfits with music. The songs come from
+  genres they commonly choose.
+- **Songs:** 285 tracks from the MTG-Jamendo dataset, by independent artists, so few voters will know
+  a song already. They come from 30 of its 100 audio folders, drawn at random, and have a license
+  that allows excerpts. These rules, in `scripts/build_study.py`, chose them before any pair was
+  drawn:
+  1. released in 2010 or later (the dataset ends in 2017);
+  2. tagged with a genre such as pop, indie, hip-hop, R&B, electronic, house or chillout, and with
+     none such as classical, folk, jazz, soundtrack or ambient;
+  3. not tagged with a noisy genre such as metal, punk rock, industrial, dubstep or experimental;
+  4. of the rest, not in the third with the largest share of sound energy above 2 kHz in the clip,
      where distortion and cymbals sit.
 - **Pairs:** three per outfit, each in a different genre drawn at random from the genres with at
-  least 40 songs. The matched song is what the app's own search returns. The other is a random
+  least 40 songs: rock and indie, pop, electronic, hip-hop, and chill. The matched song is what the app's own search returns. The other is a random
   song of the same genre by a different artist. No song appears twice.
 - **Clips:** every clip starts a third of the way into the song and is set to the same loudness.
 - **Order:** which five outfits, which of the three pairs, and which side is A are drawn at
@@ -59,23 +63,25 @@ by hand afterwards. The result is in `src/stylesound/study.json`.
 - With 30 voters the interval is roughly 8 points wide on each side, so a small effect would be
   missed. With 20 it is about 10.
 - One browser is one voter.
-- The songs come from a pool of 444 and not the full catalog, so matches are looser here than
+- The songs come from a pool of 285 and not the full catalog, so matches are looser here than
   in the app.
-- Noisy songs are left out, so the result is about calmer music. Hip-hop has too few songs left
-  to take part.
+- Noisy songs are left out, and so are genres such as classical and folk. The result says nothing
+  about them.
 - It tests songs by independent artists. The well-known songs in the app got their mood tags in
   a different way and are not covered.
-
 - There is no "neither" button. A voter who likes neither song still picks one, so the result says
   which song fits better, not that either one fits well.
 
 ## Restarted on December 27, 2026
 
 The first edition was open for a few hours and got 5 votes from one person. The test was then
-restarted with new pairs, for two reasons:
+restarted with new pairs, for three reasons. A second set was live for about 20 minutes and got no
+votes; the ids of the current one start with 3.
 
-- Some songs were noisy enough to be unpleasant whatever the outfit. The rules above remove them for
+- Some songs were noisy enough to be unpleasant whatever the outfit, and others were in genres that
+  the people this app is for rarely post, such as baroque pieces. The rules above now decide, for
   matched and random songs alike.
+- The last page asked voters to pass the test on. Voters are now invited directly.
 - Voters did not know what to do when both songs sound wrong. The page now says "Like neither? Pick
   the closer fit."
 
