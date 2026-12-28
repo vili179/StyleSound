@@ -513,8 +513,8 @@
     }
   },
   {
-    "id": "white-blazer-1",
-    "outfit": "white-blazer",
+    "id": "white-jacket-1",
+    "outfit": "white-jacket",
     "genre": "Hip-hop",
     "matched": {
       "file": "066f4d79ffe7.m4a",
@@ -532,15 +532,15 @@
     }
   },
   {
-    "id": "white-blazer-2",
-    "outfit": "white-blazer",
+    "id": "white-jacket-2",
+    "outfit": "white-jacket",
     "genre": "Rock",
     "matched": {
-      "file": "1e3e4ea10f2e.m4a",
-      "song": "jamendo:1253145",
-      "title": "Cloud",
-      "artist": "Przemek Korzyniewski",
-      "license": "by-nc-sa"
+      "file": "1261de41e5d4.m4a",
+      "song": "jamendo:48845",
+      "title": "boite d'ennui",
+      "artist": "flo",
+      "license": "by-nc"
     },
     "random": {
       "file": "e236dd21be2c.m4a",
@@ -551,15 +551,15 @@
     }
   },
   {
-    "id": "white-blazer-3",
-    "outfit": "white-blazer",
+    "id": "white-jacket-3",
+    "outfit": "white-jacket",
     "genre": "Folk",
     "matched": {
-      "file": "e1dbaf9bc203.m4a",
-      "song": "jamendo:457238",
-      "title": "párvula",
-      "artist": "Ton",
-      "license": "by-nc-sa"
+      "file": "423eff735a4e.m4a",
+      "song": "jamendo:785649",
+      "title": "Alexandra 02 - INSTRUMENTAL VERSION",
+      "artist": "Löhstana David",
+      "license": "by-sa"
     },
     "random": {
       "file": "d7059b946f8d.m4a",

@@ -1,7 +1,17 @@
 import { $, drawOutfitCard, element, feeling, sentence, sharePicture, stripes } from './shared.js';
 import { save } from './store.js';
 
-const SAMPLES = ['blue-suit', 'fringe-pants', 'golf-whites', 'tailored-vest'];
+const SAMPLES = [
+  'white-blazer',
+  'black-puffer',
+  'pink-fur',
+  'blue-suit',
+  'green-blazer',
+  'yellow-tracksuit',
+  'purple-dress',
+  'red-blazer',
+  'orange-jacket',
+];
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
 
 const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, soft: false, photo: null, url: null, song: null };
@@ -242,7 +252,7 @@ for (const name of SAMPLES) {
   const button = element(
     'button',
     { type: 'button', onclick: () => useSample(name, button).catch(showProblem) },
-    element('img', { src: `samples/${name}.jpg`, alt: name.replace('-', ' ') }),
+    element('img', { src: `samples/small/${name}.jpg`, alt: name.replace('-', ' ') }),
   );
   $('samples').append(button);
 }

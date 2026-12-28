@@ -5,7 +5,7 @@
 For when you have a good outfit photo and no idea which song to put on it. Upload the photo and
 StyleSound finds the clothes, reads their colors and suggests five songs with the same mood.
 
-![A blue suit, its colors, and the songs StyleSound picked](docs/screenshot.png)
+![A white blazer over a navy top, its colors, and the songs StyleSound picked](docs/screenshot.png)
 
 Tap a song and it goes on the photo like an Instagram music sticker, ready to share as a story. It
 also reads the colors of hats, bags and shoes, offers softer songs when you wear a knit, and keeps
@@ -31,7 +31,7 @@ Methods are in [docs/evaluation.md](docs/evaluation.md).
 3. **Turn colors into a mood.** Published weights
    ([Valdez and Mehrabian, 1994](https://pubmed.ncbi.nlm.nih.gov/7996122/)) map lightness and
    saturation to two numbers: how pleasant and how energetic.
-4. **Pick songs.** PostgreSQL ranks 209 well-known and 10,292 independent songs by how close their
+4. **Pick songs.** PostgreSQL ranks 222 well-known and 10,292 independent songs by how close their
    mood tags are to those two numbers, within the genre you choose.
 
 The API is Python and FastAPI. The model runs on ONNX Runtime, on a CPU. Photos are processed in
