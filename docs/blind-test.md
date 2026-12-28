@@ -41,7 +41,8 @@ afterwards. The result is in `src/stylesound/study.json`.
   from resampling voters (`results` in `src/stylesound/study.py`).
 - **Claim:** "people preferred the matched songs" only if the whole interval is above 50%.
   Otherwise the result is reported as no measurable difference.
-- **Nobody is excluded.** Votes of people who stop early count.
+- **Nobody is excluded.** Votes of people who stop early count. Our own checks of the live site
+  use reserved voter ids (`LAST_CHECK_VOTER`) that a browser never draws, and are not counted.
 - **Closing time:** end of December 31, 2026, Chicago time. Later votes do not count. Until
   then `/api/study/results` shows only how many people voted.
 - Results per outfit and genre have too few votes for claims and only suggest what to try next.

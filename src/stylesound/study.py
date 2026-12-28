@@ -20,6 +20,12 @@ from pydantic import BaseModel, TypeAdapter
 
 Side = Literal["a", "b"]
 
+LAST_CHECK_VOTER = UUID(int=0xFF)
+"""Voters up to this id are our own checks of the live site and never count.
+
+Browsers draw version 4 ids, which are always far above it.
+"""
+
 CLOSES = datetime.fromisoformat("2027-01-01T00:00:00-06:00")
 """Fixed in advance, so nobody can stop at the moment the result looks best."""
 
@@ -134,7 +140,8 @@ class Results(BaseModel):
 def turnout(connection: Connection[Any]) -> tuple[int, int]:
     """Return how many people voted and how many votes there are, without the result."""
     row = connection.execute(
-        "SELECT count(DISTINCT voter), count(*) FROM ballots WHERE voted_at < %s", (CLOSES,)
+        "SELECT count(DISTINCT voter), count(*) FROM ballots WHERE voted_at < %s AND voter > %s",
+        (CLOSES, LAST_CHECK_VOTER),
     ).fetchone()
     assert row is not None
     return row[0], row[1]
@@ -157,10 +164,10 @@ def interval(voters: Sequence[Sequence[bool]], draws: int = 10_000) -> tuple[flo
 def results(connection: Connection[Any], pairs: Mapping[str, Pair]) -> Results | None:
     """Count the votes the way docs/blind-test.md fixed before the first one."""
     rows = connection.execute(
-        "SELECT voter, pair, choice = matched_side FROM ballots WHERE voted_at < %s"
+        "SELECT voter, pair, choice = matched_side FROM ballots WHERE voted_at < %s AND voter > %s"
         # Hashed, so the order does not follow when people voted.
         " ORDER BY md5(voter::text), place",
-        (CLOSES,),
+        (CLOSES, LAST_CHECK_VOTER),
     ).fetchall()
     ballots: dict[UUID, dict[str, bool]] = defaultdict(dict)
     shown: Counter[tuple[str, str]] = Counter()
