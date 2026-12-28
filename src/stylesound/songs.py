@@ -22,6 +22,9 @@ class Song:
     """Creative Commons license, for independent songs only."""
     tags: list[str]
     genres: list[str]
+    vibes: list[str]
+    start: int | None
+    """Second of the video to start at, for well-known songs only."""
     mood: Mood
 
 
@@ -39,12 +42,15 @@ def create_schema(connection: Connection[Any]) -> None:
 #
 # Each song first competes within its artist, then the winners within their genre, so one
 # artist cannot fill the list, and with no genre chosen the list covers several genres.
+#
+# Songs for the chosen vibe come before all others. The rest fill the list when they run out.
 _MATCH = """
 WITH candidates AS (
     SELECT t.id, t.artist, g.genre,
            round((sqrt((t.valence - %(valence)s) ^ 2 + (t.arousal - %(arousal)s) ^ 2
                        + t.spread ^ 2) / 0.1)::numeric) AS step,
-           md5(t.id || ':' || %(seed)s::text) AS tie
+           md5(t.id || ':' || %(seed)s::text) AS tie,
+           (%(vibe)s::text IS NOT NULL AND NOT %(vibe)s = ANY(t.vibes)) AS off
     FROM tracks t
     JOIN LATERAL (
         SELECT genre FROM track_genres
@@ -54,20 +60,20 @@ WITH candidates AS (
     ) g ON true
     WHERE t.known = %(known)s AND NOT t.id = ANY(%(exclude)s)
 ), per_artist AS (
-    SELECT *, row_number() OVER (PARTITION BY artist ORDER BY step, tie) AS artist_place
+    SELECT *, row_number() OVER (PARTITION BY artist ORDER BY off, step, tie) AS artist_place
     FROM candidates
 ), per_genre AS (
-    SELECT *, row_number() OVER (PARTITION BY genre ORDER BY step, tie) AS genre_place
+    SELECT *, row_number() OVER (PARTITION BY genre ORDER BY off, step, tie) AS genre_place
     FROM per_artist
     WHERE artist_place = 1
 )
 SELECT id FROM per_genre
-ORDER BY CASE WHEN %(genre)s::text IS NULL THEN genre_place END, step, tie
+ORDER BY off, CASE WHEN %(genre)s::text IS NULL THEN genre_place END, step, tie
 LIMIT %(count)s
 """
 
 _FETCH = """
-SELECT t.id, t.title, t.artist, t.year, t.license, t.tags, t.valence, t.arousal,
+SELECT t.id, t.title, t.artist, t.year, t.license, t.tags, t.vibes, t.start, t.valence, t.arousal,
        array(SELECT genre FROM track_genres WHERE track_id = t.id ORDER BY genre) AS genres
 FROM unnest(%s::text[]) WITH ORDINALITY AS wanted (id, place)
 JOIN tracks t USING (id)
@@ -90,6 +96,7 @@ def match(
     count: int = 5,
     seed: int = 0,
     exclude: Sequence[str] = (),
+    vibe: str | None = None,
 ) -> list[Song]:
     """Return the songs whose tags sit closest to the mood."""
     rows = connection.execute(
@@ -102,6 +109,7 @@ def match(
             "count": count,
             "seed": seed,
             "exclude": list(exclude),
+            "vibe": vibe,
         },
     ).fetchall()
     return fetch(connection, [row[0] for row in rows])

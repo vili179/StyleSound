@@ -20,8 +20,9 @@ checked against its own documents on December 27, 2026.
 
 ## Well-known songs
 
-`src/stylesound/known_songs.json` holds 222 songs from 1969 to 2025. The list and the mood tags
-were written by an AI assistant from general knowledge of the songs, with recent entries taken
+`src/stylesound/known_songs.json` holds 355 songs from 1959 to 2025: mostly English,
+plus K-pop, Mandopop, Cantopop, J-pop, Latin and instrumentals. The list, the mood tags and the
+vibes were written by an AI assistant from general knowledge of the songs, with recent entries taken
 from the Billboard year-end charts of 2025 and 2026. No listener has rated the tags.
 
 Every video id was looked up through YouTube's own oEmbed service, which confirmed the title and
@@ -34,3 +35,21 @@ between pleasantness and "happy". AcousticBrainz makes clear mistakes of its own
 On Me" as aggressive, so this does not settle which side is right. Whether the tags match what
 people hear is [not measured].
 
+## Vibes
+
+Matching on mood alone misses a second way people choose: a coat on a freezing day goes with a
+song called "Snow", whatever its tempo. So a person can also pick a vibe such as "Cold day", "Cozy"
+or "Night out". Songs with that vibe come first, still ordered by how well their mood fits.
+
+- 147 of the well-known songs have a vibe, chosen by hand from the title and lyrics.
+- Independent songs get one from whole words in the title (`src/stylesound/vibes.py`). This is
+  crude: "Cold Wild Dance" counts as a cold day.
+
+A vibe is asked for and not guessed. The scarf detector was not accurate enough to ship
+(see [evaluation.md](evaluation.md)), and a photo rarely shows the weather or the plan for the day.
+
+## Where a song starts
+
+A story uses about 15 seconds, so the video starts a third of the way in, where a pop song has
+often reached its chorus. It is a fixed rule and nobody has checked it song by song. A better
+source would be YouTube's "most replayed" graph, but its API does not offer it.

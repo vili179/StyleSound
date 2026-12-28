@@ -8,6 +8,7 @@ kept, which saves the download on every start. The blind test votes in the same 
 never touched.
 """
 
+import html
 import json
 import os
 import re
@@ -21,6 +22,7 @@ import psycopg
 from stylesound.genres import families
 from stylesound.mood import TAG_MOODS, tags_mood
 from stylesound.songs import create_schema
+from stylesound.vibes import VIBES, title_patterns
 
 COMMIT = "cafd8e20c265ed84f1e61f1c875327971f43a62f"
 BASE = f"https://raw.githubusercontent.com/MTG/mtg-jamendo-dataset/{COMMIT}"
@@ -71,9 +73,8 @@ def independent() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
             continue
         placed_tags = [tag for tag in tags if tag in TAG_MOODS]
         id_ = f"jamendo:{track}"
-        tracks.append(
-            (id_, title, artist, None, licenses[track], placed_tags, *placed.mood, placed.spread)
-        )
+        about = (html.unescape(title), html.unescape(artist), None, licenses[track], placed_tags)
+        tracks.append((id_, *about, *placed.mood, placed.spread, [], None))
         links.extend((id_, name) for name in genre_names)
     return tracks, links
 
@@ -87,7 +88,7 @@ def well_known() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
         assert placed is not None, song["title"]
         id_ = f"youtube:{song['video']}"
         about = (song["title"], song["artist"], song["year"], None, song["tags"])
-        tracks.append((id_, *about, *placed.mood, placed.spread))
+        tracks.append((id_, *about, *placed.mood, placed.spread, song["vibes"], song["start"]))
         links.extend((id_, genre) for genre in song["genres"])
     return tracks, links
 
@@ -107,13 +108,24 @@ def main() -> None:
             "DELETE FROM tracks WHERE NOT (%s AND starts_with(id, 'jamendo:'))", (keep,)
         )
         with connection.cursor() as cursor:
-            columns = "id, title, artist, year, license, tags, valence, arousal, spread"
+            columns = (
+                "id, title, artist, year, license, tags, valence, arousal, spread, vibes, start"
+            )
             with cursor.copy(f"COPY tracks ({columns}) FROM STDIN") as copy:
                 for row in tracks:
                     copy.write_row(row)
             with cursor.copy("COPY track_genres (track_id, genre) FROM STDIN") as copy:
                 for link in links:
                     copy.write_row(link)
+        connection.execute(
+            """
+            UPDATE tracks SET vibes = array(
+                SELECT name FROM unnest(%s::text[], %s::text[]) AS v (name, pattern)
+                WHERE title ~* pattern
+            ) WHERE NOT known
+            """,
+            (list(VIBES), title_patterns()),
+        )
     print(f"Loaded {len(tracks)} songs by {len({row[2] for row in tracks})} artists")
 
 

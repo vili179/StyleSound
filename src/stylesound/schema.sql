@@ -13,6 +13,11 @@ CREATE TABLE IF NOT EXISTS tracks (
     spread   double precision NOT NULL CHECK (spread >= 0)
 );
 
+-- Added later, so databases made before them get them here.
+ALTER TABLE tracks ADD COLUMN IF NOT EXISTS vibes text[] NOT NULL DEFAULT '{}';
+-- Second of the video to start at.
+ALTER TABLE tracks ADD COLUMN IF NOT EXISTS start integer;
+
 CREATE TABLE IF NOT EXISTS track_genres (
     track_id text NOT NULL REFERENCES tracks (id) ON DELETE CASCADE,
     genre    text NOT NULL,

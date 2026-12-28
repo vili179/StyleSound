@@ -69,7 +69,9 @@ def test_songs_link_to_their_source(client: TestClient) -> None:
     assert first["url"] == f"https://www.jamendo.com/track/{first['id'].removeprefix('jamendo:')}"
 
 
-@pytest.mark.parametrize("bad", [{"valence": 2}, {"valence": "nan"}, {"genre": "Polka"}])
+@pytest.mark.parametrize(
+    "bad", [{"valence": 2}, {"valence": "nan"}, {"genre": "Polka"}, {"vibe": "Meh"}]
+)
 def test_bad_song_requests_are_refused(client: TestClient, bad: dict[str, object]) -> None:
     assert client.get("/api/songs", params={**MOOD, **bad}).status_code == 422
 
