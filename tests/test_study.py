@@ -175,8 +175,14 @@ def test_the_result_stays_hidden_until_voting_closes(
 
     monkeypatch.setattr(study, "CLOSES", now + timedelta(seconds=30))
     monkeypatch.setattr("stylesound.api.datetime", _Later)
-    assert client.get("/api/study/results").json()["votes"] == 1
-    assert "share" in client.get("/api/study/results").json()
+    monkeypatch.setattr(study, "saved_result", lambda: None)
+    final = client.get("/api/study/results").json()
+    assert final["votes"] == 1
+    assert "share" in final
+
+    saved = study.Results.model_validate(final).model_copy(update={"votes": 150})
+    monkeypatch.setattr(study, "saved_result", lambda: saved)
+    assert client.get("/api/study/results").json()["votes"] == 150
 
 
 class _Later(datetime):
