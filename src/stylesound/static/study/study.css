@@ -134,6 +134,7 @@ a:focus-visible {
   min-height: 54px;
   margin-top: 8px;
 }
+.pick.waiting,
 .pick:disabled {
   background: #fff;
   box-shadow: inset 0 0 0 1px #ccc;
@@ -142,7 +143,7 @@ a:focus-visible {
 }
 #problem {
   position: fixed;
-  inset: auto 0 0;
+  inset: 0 0 auto;
   margin: 0;
   padding: 16px 20px;
   background: #b3261e;

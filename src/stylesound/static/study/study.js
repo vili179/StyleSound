@@ -67,6 +67,7 @@ function show(id) {
   for (const screen of document.querySelectorAll('main')) screen.hidden = screen.id !== id;
 }
 
+const NOT_SAVED = "Your pick wasn't saved. Check your connection and tap it again.";
 const OFFLINE = "Can't reach the server. Check your connection and reload the page.";
 
 function fail(message) {
@@ -136,6 +137,7 @@ function next() {
   current = rounds.find((round) => !round.answered) ?? null;
   heard = new Set();
   saving = false;
+  $('problem').hidden = true;
   if (!current) {
     playing = null;
     clearTimeout(watch);
@@ -148,36 +150,56 @@ function next() {
   $('photo').alt = 'The outfit to match';
   $('count').textContent = `Outfit ${at + 1} of ${rounds.length}`;
   $('ask').textContent = 'Listen to both';
-  for (const node of sides) node.querySelector('.pick').disabled = true;
+  for (const node of sides) {
+    node.querySelector('.pick').disabled = false;
+    node.querySelector('.pick').classList.add('waiting');
+  }
   show('round');
   play('a');
   if (rounds[at + 1]) load(rounds[at + 1]);
 }
 
+function markHeard() {
+  heard.add(playing);
+  if (saving) return;
+  if (heard.size < 2) {
+    if ($('ask').textContent.endsWith('first')) $('ask').textContent = 'Listen to both';
+    return;
+  }
+  $('ask').textContent = 'Which one fits better?';
+  for (const node of sides) node.querySelector('.pick').classList.remove('waiting');
+}
+
 player.addEventListener('timeupdate', () => {
-  if (!playing || !player.duration) return;
+  if (!playing) return;
   if (player.currentTime > 0) {
     clearTimeout(watch);
-    if ($('problem').textContent !== OFFLINE) $('problem').hidden = true;
+    if (![OFFLINE, NOT_SAVED].includes($('problem').textContent)) $('problem').hidden = true;
     if ($('ask').textContent.startsWith('Tap')) $('ask').textContent = 'Listen to both';
   }
-  section(playing).style.setProperty('--played', player.currentTime / player.duration);
-  if (player.currentTime < 3) return;
-  heard.add(playing);
-  if (heard.size === 2 && !saving) {
-    $('ask').textContent = 'Which one fits better?';
-    for (const node of sides) node.querySelector('.pick').disabled = false;
-  }
+  // Some browsers never report how long a clip is. Every clip here is 15 seconds.
+  const length = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : 15;
+  section(playing).style.setProperty('--played', Math.min(1, player.currentTime / length));
+  if (player.currentTime >= 3) markHeard();
 });
 player.addEventListener('error', stuck);
 player.addEventListener('ended', () => {
-  if (playing === 'a' && !heard.has('b')) play('b');
+  // The event can arrive after a tap has already moved on to the other song.
+  if (!playing || !player.ended) return;
+  markHeard();
+  if (!heard.has('b')) play('b');
 });
 
 for (const node of sides) {
   const { side } = node.dataset;
   node.querySelector('.play').addEventListener('click', () => play(side));
   node.querySelector('.pick').addEventListener('click', async () => {
+    const unheard = ['a', 'b'].find((name) => !heard.has(name));
+    if (unheard) {
+      $('ask').textContent = `Listen to ${unheard.toUpperCase()} first`;
+      if (unheard !== playing || player.paused) play(unheard);
+      return;
+    }
     saving = true;
     for (const other of sides) other.querySelector('.pick').disabled = true;
     try {
@@ -185,7 +207,9 @@ for (const node of sides) {
       current.answered = true;
       next();
     } catch {
-      fail(OFFLINE);
+      saving = false;
+      for (const other of sides) other.querySelector('.pick').disabled = false;
+      fail(NOT_SAVED);
     }
   });
 }
