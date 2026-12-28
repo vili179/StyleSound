@@ -6,3 +6,4 @@
 !models/garments.onnx
 !models/extras.onnx
 !scripts/load_songs.py
+!deploy/demo.sh

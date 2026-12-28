@@ -353,7 +353,7 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
     def study_results(database: Database) -> TurnoutBody | study.Results | None:
         """Show only the number of votes until voting closes, then the full result."""
         if datetime.now(UTC) >= study.CLOSES:
-            return study.results(database, pairs)
+            return study.saved_result() or study.results(database, pairs)
         voters, votes = study.turnout(database, pairs)
         return TurnoutBody(voters=voters, votes=votes, result_from=study.CLOSES)
 

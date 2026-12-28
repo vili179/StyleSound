@@ -1,4 +1,6 @@
-# Free hosting for the demo and the blind test: https://render.com/docs/blueprint-spec
+# Free hosting for the demo: https://render.com/docs/blueprint-spec
+# Render builds the last stage of the Dockerfile, which holds the database too. Its free databases
+# are deleted after 30 days, and the demo has nothing to keep between restarts.
 services:
   - type: web
     name: stylesound
@@ -8,18 +10,6 @@ services:
     healthCheckPath: /healthz
     autoDeployTrigger: checksPass
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: stylesound-db
-          property: connectionString
       # Each worker process holds its own copy of the model, and the instance has 512 MB.
       - key: WEB_CONCURRENCY
         value: "1"
-
-databases:
-  - name: stylesound-db
-    plan: free
-    region: ohio
-    # No access from outside Render. Votes are read through the dashboard's shell or an
-    # address added for the occasion.
-    ipAllowList: []

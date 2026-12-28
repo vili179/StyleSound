@@ -43,3 +43,26 @@ jobs:
             | jq --exit-status 'length == 5'
           curl --fail --silent --json '{"voter": "00000000-0000-4000-8000-000000000000"}' \
             http://127.0.0.1:8000/api/study | jq --exit-status 'length == 5'
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag demo .
+      - name: Start with the memory of the free host and no database outside
+        run: |
+          docker run --detach --name demo --memory 512m --memory-swap 512m --cpus 0.5 \
+            --env DATABASE_URL=postgresql://gone.invalid/old --env WEB_CONCURRENCY=1 \
+            --publish 127.0.0.1:8000:8000 demo
+          timeout 60 sh -c 'until curl --fail --silent http://127.0.0.1:8000/healthz; do sleep 1; done'
+      - name: Send photos at the same time, then stop it abruptly and start it again
+        run: |
+          seq 40 | xargs -P 8 -I{} curl --fail --silent --output /dev/null \
+            --form photo=@tests/photos/orange-jacket.jpg http://127.0.0.1:8000/api/outfits
+          docker stats --no-stream demo
+          curl --fail --silent 'http://127.0.0.1:8000/api/songs?valence=0.5&arousal=0.5' \
+            | jq --exit-status 'length == 5'
+          docker kill demo && docker start demo
+          timeout 60 sh -c 'until curl --fail --silent http://127.0.0.1:8000/healthz; do sleep 1; done'
+          test "$(docker inspect --format '{{.State.OOMKilled}}' demo)" = false
