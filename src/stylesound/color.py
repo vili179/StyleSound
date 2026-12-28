@@ -91,10 +91,12 @@ def name_color(lab: FloatArray) -> ColorName:
 
 
 def shown_name(lab: FloatArray) -> str:
-    """Return the word shown to people: `name_color`, plus beige.
+    """Return the word shown to people: `name_color` with two corrections.
 
-    The survey's basic words have no beige and call a cream bag gray. Measurements keep
-    using `name_color`, whose words were tested.
+    The survey's basic words have no beige and call a cream bag gray. They also call bright
+    mustard brown. Measurements keep using `name_color`, whose words were tested.
     """
     name = name_color(lab)
+    if name == "brown" and lab[0] > 60 and lab[2] > 60:
+        return "yellow"
     return "beige" if name == "gray" and lab[0] > 65 and lab[2] > 5 else name

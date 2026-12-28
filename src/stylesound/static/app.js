@@ -1,7 +1,18 @@
 import { $, drawOutfitCard, element, feeling, sentence, sharePicture, stripes } from './shared.js';
 import { save } from './store.js';
 
-const SAMPLES = ['blue-suit', 'fringe-pants', 'golf-whites', 'tailored-vest'];
+const SAMPLES = [
+  'black-puffer',
+  'white-blazer',
+  'red-blazer',
+  'orange-jacket',
+  'yellow-tracksuit',
+  'green-blazer',
+  'blue-suit',
+  'purple-dress',
+  'pink-fur',
+];
+const COVER = 'white-blazer';
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
 
 const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, soft: false, photo: null, url: null, song: null };
@@ -242,7 +253,7 @@ for (const name of SAMPLES) {
   const button = element(
     'button',
     { type: 'button', onclick: () => useSample(name, button).catch(showProblem) },
-    element('img', { src: `samples/${name}.jpg`, alt: name.replace('-', ' ') }),
+    element('img', { src: `samples/small/${name}.jpg`, alt: name.replace('-', ' ') }),
   );
   $('samples').append(button);
 }
@@ -290,7 +301,7 @@ $('keep').addEventListener('click', async () => {
 try {
   state.genres = await api('api/genres');
   drawGenres();
-  await useSample(SAMPLES[0], $('samples').firstElementChild);
+  await useSample(COVER, $('samples').children[SAMPLES.indexOf(COVER)]);
 } catch (error) {
   showProblem(error);
 }
