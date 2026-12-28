@@ -40,4 +40,6 @@ jobs:
           curl --fail --silent --form photo=@src/stylesound/static/samples/orange-jacket.jpg \
             http://127.0.0.1:8000/api/outfits | jq --exit-status 'any(.palette[]; .name == "orange")'
           curl --fail --silent 'http://127.0.0.1:8000/api/songs?valence=0.5&arousal=0.5' \
-            | jq --exit-status 'length == 6'
+            | jq --exit-status 'length == 5'
+          curl --fail --silent --json '{"voter": "00000000-0000-4000-8000-000000000000"}' \
+            http://127.0.0.1:8000/api/study | jq --exit-status 'length == 5'
