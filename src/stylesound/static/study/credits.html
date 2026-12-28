@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Songs and photos in the test</title>
+    <link rel="stylesheet" href="study.css" />
+  </head>
+  <body class="credits">
+    <h1>Songs and photos</h1>
+    <p>
+      The songs are by independent artists on Jamendo. Each is a 15-second excerpt with evened-out
+      volume, shared under the licence of the original. The photos are from Unsplash and Pexels.
+    </p>
+    <ul id="songs"></ul>
+    <script type="module">
+      const songs = await (await fetch('../api/study/credits')).json();
+      for (const { title, artist, license, url } of songs) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = `${title} by ${artist}, CC ${license.toUpperCase()}`;
+        item.append(link);
+        document.getElementById('songs').append(item);
+      }
+    </script>
+  </body>
+</html>

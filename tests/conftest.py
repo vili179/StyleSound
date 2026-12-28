@@ -16,7 +16,7 @@ from stylesound.vision import LabelMap
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
 TRACKS = [
-    # id, artist, tags, genres
+    # number, artist, tags, genres
     (1, "Ana", ["happy"], ["Pop"]),
     (2, "Ana", ["happy"], ["Pop"]),
     (3, "Ben", ["happy"], ["Pop", "Rock"]),
@@ -41,16 +41,23 @@ def connection() -> Iterator[psycopg.Connection[Any]]:
         # These tests delete everything, so refuse to run against real data by mistake.
         assert name.endswith("_test"), f"{name} does not look like a test database"
         create_schema(connection)
-        connection.execute("TRUNCATE tracks, track_genres, trials")
-        for id_, artist, tags, genres in TRACKS:
+        connection.execute("TRUNCATE tracks, track_genres, ballots")
+        for number, artist, tags, genres in TRACKS:
             placed = tags_mood(tags)
             assert placed is not None
+            id_ = f"jamendo:{number}"
             connection.execute(
-                "INSERT INTO tracks VALUES (%s, %s, %s, 'by', %s, %s, %s, %s)",
-                (id_, f"Song {id_}", artist, tags, *placed.mood, placed.spread),
+                "INSERT INTO tracks (id, title, artist, license, tags, valence, arousal, spread)"
+                " VALUES (%s, %s, %s, 'by', %s, %s, %s, %s)",
+                (id_, f"Song {number}", artist, tags, *placed.mood, placed.spread),
             )
             for genre in genres:
                 connection.execute("INSERT INTO track_genres VALUES (%s, %s)", (id_, genre))
+        connection.execute(
+            "INSERT INTO tracks (id, title, artist, year, tags, valence, arousal, spread)"
+            " VALUES ('youtube:hit', 'Hit', 'Lou', 2024, '{happy}', 0.9, 0.3, 0)"
+        )
+        connection.execute("INSERT INTO track_genres VALUES ('youtube:hit', 'Pop')")
         yield connection
 
 

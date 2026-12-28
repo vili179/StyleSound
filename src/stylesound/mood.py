@@ -116,3 +116,19 @@ def tags_mood(tags: Iterable[str]) -> TagMood | None:
 def describe(mood: Mood, count: int = 2) -> list[str]:
     """Return the closest tag words, for telling a person what the mood is."""
     return sorted(TAG_MOODS, key=lambda tag: math.dist(TAG_MOODS[tag], mood))[:count]
+
+
+# On this plane, neighbouring tags such as "sad" and "melancholic" are about 0.2 apart.
+_SAME = 0.3
+
+
+def compare(song: Mood, outfit: Mood) -> str:
+    """Say in a few words how a song sits next to the outfit it was picked for."""
+    valence, arousal = song.valence - outfit.valence, song.arousal - outfit.arousal
+    if math.hypot(valence, arousal) < _SAME:
+        return "same mood as your outfit"
+    if abs(valence) >= abs(arousal):
+        word = "brighter" if valence > 0 else "darker"
+    else:
+        word = "livelier" if arousal > 0 else "calmer"
+    return f"a bit {word} than your outfit"

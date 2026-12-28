@@ -1,17 +1,13 @@
+import { $, accent, drawOutfitCard, element, sentence, sharePicture, textOn } from './shared.js';
+import { save } from './store.js';
+
 const SAMPLES = ['orange-jacket', 'burgundy-sweater', 'velvet-skirt', 'red-coat'];
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
-const ANY = 'Any genre';
 
-const $ = (id) => document.getElementById(id);
-const state = { outfit: null, genre: null, seed: 0, trial: null, photoUrl: null };
+const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, photo: null, url: null };
+let chosen = null;
 // Each photo or genre change makes earlier answers stale; only the newest may draw.
 let latest = 0;
-
-function element(tag, properties = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
-}
 
 async function api(path, options) {
   const response = await fetch(path, options);
@@ -21,48 +17,113 @@ async function api(path, options) {
   throw new Error(detail);
 }
 
-const postJson = (path, body) =>
-  api(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-function textOn(hex) {
-  const [r, g, b] = [1, 3, 5].map((at) => {
-    const c = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  // 0.179 is where black and white text have equal WCAG contrast.
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#16110d' : '#ffffff';
-}
-
-/** The liveliest colour that covers a real part of the outfit, for the page background. */
-function accent(palette) {
-  const vividness = ({ hex }) => {
-    const channels = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
-    return Math.max(...channels) - Math.min(...channels);
-  };
-  const large = palette.filter((color) => color.share >= 0.15);
-  return (large.length ? large : palette).toSorted((p, q) => vividness(q) - vividness(p))[0].hex;
-}
-
 function showProblem(error) {
-  $('problem').textContent = error.message;
+  // fetch reports a lost connection as a TypeError with a different text in every browser.
+  $('problem').textContent =
+    error instanceof TypeError ? "Can't reach the server. Check your connection." : error.message;
   $('problem').hidden = false;
 }
 
-function songList(target, songs) {
-  target.replaceChildren(
-    ...songs.map((song) => {
-      const details = [song.artist, ...(song.tags ? [song.tags.join(', ')] : [])].join(' · ');
-      const link = element(
-        'a',
-        { href: song.url, target: '_blank', rel: 'noopener' },
-        element('b', { textContent: song.title }),
-        element('span', { textContent: `${details} · CC ${song.license.toUpperCase()}` }),
-      );
-      return element('li', {}, link);
+function press(group, button) {
+  for (const other of group.querySelectorAll('button'))
+    other.setAttribute('aria-pressed', String(other === button));
+}
+
+/** Search links, because no service lets a site look songs up without an account of its own. */
+function elsewhere({ title, artist }) {
+  const query = encodeURIComponent(`${title} ${artist}`);
+  const places = {
+    Spotify: `https://open.spotify.com/search/${query}`,
+    'Apple Music': `https://music.apple.com/us/search?term=${query}`,
+    'YouTube Music': `https://music.youtube.com/search?q=${query}`,
+  };
+  return element(
+    'p',
+    { className: 'elsewhere' },
+    'Open in ',
+    ...Object.entries(places).map(([textContent, href]) =>
+      element('a', { textContent, href, target: '_blank', rel: 'noopener' }),
+    ),
+  );
+}
+
+function openPlayer(row, song) {
+  const open = row.querySelector('.player');
+  for (const player of $('songs').querySelectorAll('.player')) player.remove();
+  for (const button of $('songs').querySelectorAll('.play'))
+    button.setAttribute('aria-expanded', 'false');
+  if (open) return;
+  row.querySelector('.play').setAttribute('aria-expanded', 'true');
+  // YouTube's terms ask for its own player, visible and at least 200 pixels high.
+  const frame = element('iframe', {
+    src: `https://www.youtube.com/embed/${song.video}?autoplay=1&playsinline=1&rel=0`,
+    title: `${song.title} on YouTube`,
+    allow: 'autoplay; encrypted-media; picture-in-picture',
+    allowFullscreen: true,
+    referrerPolicy: 'strict-origin-when-cross-origin',
+  });
+  row.append(element('div', { className: 'player' }, frame, elsewhere(song)));
+}
+
+function songRow(song) {
+  const about = element(
+    'span',
+    { className: 'about' },
+    element('b', { textContent: song.title }),
+    element('span', { textContent: [song.artist, song.year].filter(Boolean).join(', ') }),
+    element('span', {
+      className: 'why',
+      textContent: `${sentence(song.tags.slice(0, 3).join(', '))}: ${song.comparison}`,
+    }),
+  );
+  const use = element('button', { type: 'button', className: 'use', textContent: 'Use this' });
+  use.setAttribute('aria-label', `Use ${song.title} for a story card`);
+  use.addEventListener('click', () => openCard(song));
+  const row = element('li');
+  if (song.video) {
+    const play = element('button', { type: 'button', className: 'play' }, about);
+    play.setAttribute('aria-expanded', 'false');
+    play.addEventListener('click', () => openPlayer(row, song));
+    row.append(play, use);
+  } else {
+    about.append(
+      element('span', { textContent: `CC ${song.license.toUpperCase()}, plays on Jamendo` }),
+    );
+    row.append(
+      element('a', { className: 'play', href: song.url, target: '_blank', rel: 'noopener' }, about),
+      use,
+    );
+  }
+  return row;
+}
+
+async function loadSongs() {
+  const ticket = ++latest;
+  const { valence, arousal } = state.outfit.mood;
+  const query = new URLSearchParams({ valence, arousal, known: state.known, seed: state.seed });
+  if (state.genre) query.set('genre', state.genre);
+  try {
+    const songs = await api(`api/songs?${query}`);
+    if (ticket !== latest) return;
+    $('songs').replaceChildren(...songs.map(songRow));
+    $('problem').hidden = true;
+  } catch (error) {
+    if (ticket === latest) showProblem(error);
+  }
+}
+
+function drawGenres() {
+  $('genres').replaceChildren(
+    ...['Any genre', ...state.genres[state.known ? 'known' : 'independent']].map((name, i) => {
+      const button = element('button', { type: 'button', textContent: name });
+      const genre = i === 0 ? null : name;
+      button.setAttribute('aria-pressed', String(genre === state.genre));
+      button.addEventListener('click', () => {
+        state.genre = genre;
+        press($('genres'), button);
+        loadSongs();
+      });
+      return button;
     }),
   );
 }
@@ -72,7 +133,7 @@ function drawOutfit() {
   const background = accent(palette);
   document.documentElement.style.setProperty('--main', background);
   document.documentElement.style.setProperty('--on-main', textOn(background));
-  $('clothes').src = state.photoUrl;
+  $('clothes').src = state.url;
   $('clothes').style.webkitMaskImage = $('clothes').style.maskImage = `url(${mask})`;
   $('photo').classList.add('found');
   $('summary').textContent = `Mostly ${palette[0].name}. Sounds ${words.join(' and ')}.`;
@@ -86,7 +147,7 @@ function drawOutfit() {
             title: `${color.name}, ${Math.round(color.share * 100)}%`,
             textContent: color.share >= 0.16 ? color.name : '',
           });
-          block.style.cssText = `width:${color.share * 100}%;background:${color.hex};color:${textOn(color.hex)}`;
+          block.style.cssText = `flex:${color.share};background:${color.hex};color:${textOn(color.hex)}`;
           return block;
         }),
       );
@@ -96,38 +157,17 @@ function drawOutfit() {
   $('outcome').hidden = false;
 }
 
-async function loadSongs() {
-  const ticket = ++latest;
-  const query = new URLSearchParams({ ...state.outfit.mood, seed: state.seed });
-  if (state.genre) query.set('genre', state.genre);
-  try {
-    const songs = await api(`api/songs?${query}`);
-    if (ticket !== latest) return;
-    songList($('songs'), songs);
-    $('problem').hidden = true;
-  } catch (error) {
-    if (ticket === latest) showProblem(error);
-  }
-}
-
-function closeTrial() {
-  state.trial = null;
-  $('trial').hidden = true;
-  $('matches').hidden = false;
-}
-
 async function analyze(blob) {
   const ticket = ++latest;
-  if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
-  const photoUrl = URL.createObjectURL(blob);
-  state.photoUrl = photoUrl;
-  $('full').src = state.photoUrl;
+  if (state.url) URL.revokeObjectURL(state.url);
+  const url = URL.createObjectURL(blob);
+  Object.assign(state, { url, photo: blob });
+  $('full').src = url;
   $('clothes').removeAttribute('src');
   $('photo').classList.remove('found');
   $('problem').hidden = true;
   $('outcome').hidden = true;
   $('busy').hidden = false;
-  closeTrial();
   try {
     const form = new FormData();
     form.append('photo', blob, 'photo');
@@ -141,12 +181,36 @@ async function analyze(blob) {
     if (ticket === latest) showProblem(error);
   } finally {
     // loadSongs took a newer ticket, so compare photos and not tickets.
-    if (photoUrl === state.photoUrl) $('busy').hidden = true;
+    if (url === state.url) $('busy').hidden = true;
   }
 }
 
-function press(group, chosen) {
-  for (const button of group.children) button.setAttribute('aria-pressed', String(button === chosen));
+/** A copy small enough to keep dozens of, and turned upright for the canvas. */
+async function smaller(blob, side = 1280) {
+  const image = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, side / Math.max(image.width, image.height));
+  const canvas = element('canvas', {
+    width: Math.round(image.width * scale),
+    height: Math.round(image.height * scale),
+  });
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  return new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+}
+
+async function openCard(song) {
+  const { palette, words } = state.outfit;
+  const { id, title, artist, url } = song;
+  try {
+    const photo = await smaller(state.photo);
+    chosen = { photo, palette, words, song: { id, title, artist, url } };
+    await drawOutfitCard($('canvas'), chosen);
+  } catch (error) {
+    showProblem(error);
+    return;
+  }
+  $('keep').disabled = false;
+  $('keep').textContent = 'Add to My outfits';
+  $('card').showModal();
 }
 
 async function useSample(name, button) {
@@ -154,47 +218,10 @@ async function useSample(name, button) {
   await analyze(await (await fetch(`samples/${name}.jpg`)).blob());
 }
 
-function rater() {
-  // Lets the report count people, not only votes. It is random and tied to nothing else.
-  try {
-    let id = localStorage.getItem('rater');
-    if (!id) localStorage.setItem('rater', (id = crypto.randomUUID()));
-    return id;
-  } catch {
-    return crypto.randomUUID();
-  }
-}
-
-async function startTrial() {
-  try {
-    const { mood } = state.outfit;
-    state.trial = await postJson('api/trials', { mood, genre: state.genre, rater: rater() });
-  } catch (error) {
-    showProblem(error);
-    return;
-  }
-  songList($('side-a'), state.trial.a);
-  songList($('side-b'), state.trial.b);
-  $('answer').textContent = '';
-  for (const button of $('trial').querySelectorAll('[data-choice]')) button.disabled = false;
-  $('matches').hidden = true;
-  $('trial').hidden = false;
-}
-
-async function vote(choice) {
-  for (const button of $('trial').querySelectorAll('[data-choice]')) button.disabled = true;
-  try {
-    const { matched_side: side } = await postJson(`api/trials/${state.trial.id}/vote`, { choice });
-    $('answer').textContent = `List ${side.toUpperCase()} was the matched one.`;
-  } catch (error) {
-    $('answer').textContent = error.message;
-  }
-}
-
 for (const name of SAMPLES) {
   const button = element(
     'button',
-    { type: 'button', onclick: () => useSample(name, button) },
+    { type: 'button', onclick: () => useSample(name, button).catch(showProblem) },
     element('img', { src: `samples/${name}.jpg`, alt: name.replace('-', ' ') }),
   );
   $('samples').append(button);
@@ -206,28 +233,33 @@ $('file').addEventListener('change', ({ target }) => {
   analyze(file);
   target.value = ''; // Choosing the same file again should run again.
 });
+for (const button of $('kinds').children) {
+  button.addEventListener('click', () => {
+    Object.assign(state, { known: button.dataset.known === 'true', genre: null, seed: 0 });
+    press($('kinds'), button);
+    drawGenres();
+    loadSongs();
+  });
+}
 $('more').addEventListener('click', () => {
   state.seed += 1;
   loadSongs();
 });
-$('blind').addEventListener('click', startTrial);
-$('back').addEventListener('click', closeTrial);
-$('trial').addEventListener('click', ({ target }) => {
-  if (target.dataset.choice) vote(target.dataset.choice);
+$('send').addEventListener('click', () => sharePicture($('canvas'), 'stylesound'));
+$('close').addEventListener('click', () => $('card').close());
+$('keep').addEventListener('click', async () => {
+  $('keep').disabled = true;
+  try {
+    await save({ ...chosen, savedAt: Date.now() });
+    $('keep').textContent = 'Added';
+  } catch {
+    $('kept').textContent = 'This browser does not allow saving. Private windows often block it.';
+  }
 });
 
 try {
-  for (const name of [ANY, ...(await api('api/genres'))]) {
-    const button = element('button', { type: 'button', textContent: name });
-    button.addEventListener('click', () => {
-      state.genre = name === ANY ? null : name;
-      press($('genres'), button);
-      closeTrial();
-      loadSongs();
-    });
-    $('genres').append(button);
-  }
-  press($('genres'), $('genres').firstElementChild);
+  state.genres = await api('api/genres');
+  drawGenres();
   await useSample(SAMPLES[0], $('samples').firstElementChild);
 } catch (error) {
   showProblem(error);

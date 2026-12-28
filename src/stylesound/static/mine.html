@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>My outfits - StyleSound</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="mine.js"></script>
+  </head>
+  <body class="mine">
+    <header>
+      <h1>My outfits</h1>
+      <a href="./">Match a new one</a>
+    </header>
+    <p id="empty" hidden>
+      Nothing here yet. <a href="./">Match an outfit</a>, choose a song for it, and add it from the
+      story card.
+    </p>
+    <div id="months"></div>
+    <p class="small note">
+      Everything here is saved in this browser only. Clearing your browser data removes it.
+    </p>
+    <dialog id="card" aria-labelledby="card-title">
+      <h3 id="card-title">Your month</h3>
+      <canvas id="canvas" width="1080" height="1920" role="img" aria-label="Month card"></canvas>
+      <div class="actions">
+        <button id="send" class="solid" type="button">Share or save</button>
+        <button id="close" type="button">Close</button>
+      </div>
+    </dialog>
+  </body>
+</html>
