@@ -4,8 +4,12 @@ const section = (side) => sides.find((node) => node.dataset.side === side);
 
 // One element for every clip: phones allow sound only on an element the visitor has started.
 const player = new Audio();
-const SILENCE =
-  'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+// Without this an iPhone in silent mode moves the progress bar but makes no sound.
+if (navigator.audioSession) navigator.audioSession.type = 'playback';
+// A tenth of a second of silence: 800 samples, 8 kHz, 8 bits.
+const SILENCE = `data:audio/wav;base64,${btoa(
+  `RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0${'\x80'.repeat(800)}`,
+)}`;
 let rounds = [];
 let current = null;
 let playing = null;
@@ -16,6 +20,11 @@ let saving = false;
 const EDITION = 'voter-3';
 
 function voter() {
+  // Opened with ?check, the page uses one of the ids that are never counted.
+  if (location.search === '?check') {
+    const id = 16 + crypto.getRandomValues(new Uint8Array(1))[0] % 240;
+    return `00000000-0000-0000-0000-${id.toString(16).padStart(12, '0')}`;
+  }
   try {
     const saved = localStorage.getItem(EDITION);
     if (saved) return saved;
@@ -58,40 +67,69 @@ function show(id) {
   for (const screen of document.querySelectorAll('main')) screen.hidden = screen.id !== id;
 }
 
-function fail() {
-  $('problem').textContent = "Can't reach the server. Check your connection and reload the page.";
+const OFFLINE = "Can't reach the server. Check your connection and reload the page.";
+
+function fail(message) {
+  $('problem').textContent = message;
   $('problem').hidden = false;
 }
 
-function load(round) {
+async function load(round) {
   // Fetch ahead, so the next songs start without a pause.
-  round.clips ??= Object.fromEntries(
-    ['a', 'b'].map((side) => [
-      side,
-      fetch(round[side])
-        .then((response) => (response.ok ? response.blob() : Promise.reject(new Error())))
-        .then((blob) => URL.createObjectURL(blob))
-        // Streaming still works when loading ahead fails.
-        .catch(() => round[side]),
-    ]),
-  );
+  if (round.ready) return;
+  round.ready = {};
   new Image().src = round.photo;
-  return round.clips;
+  for (const side of ['a', 'b']) {
+    try {
+      const response = await fetch(round[side]);
+      if (!response.ok) continue;
+      // Safari refuses a clip whose type it does not know.
+      const clip = new Blob([await response.arrayBuffer()], { type: 'audio/mp4' });
+      round.ready[side] = URL.createObjectURL(clip);
+    } catch {
+      // The clip is streamed instead.
+    }
+  }
 }
 
-async function play(side) {
-  const round = current;
-  const source = await load(round)[side];
-  if (round !== current) return;
+function play(side) {
+  // No waiting here: phones allow sound only while they are still handling the tap.
   playing = side;
   for (const node of sides) {
     node.style.setProperty('--played', 0);
     node.classList.toggle('playing', node.dataset.side === side);
   }
+  start(current.ready?.[side] ?? new URL(current[side], location.href).href);
+}
+
+let watch = 0;
+
+function start(source) {
   player.src = source;
-  await player.play().catch(() => {
-    // Blocked or interrupted: the visitor can still tap A or B.
+  player.play().catch((error) => {
+    if (error.name !== 'NotAllowedError') return;
+    clearTimeout(watch);
+    $('ask').textContent = `Tap ${playing.toUpperCase()} to listen`;
   });
+  // Browsers inside chat apps can stop without reporting an error.
+  clearTimeout(watch);
+  watch = setTimeout(stuck, 6000);
+}
+
+function stuck() {
+  clearTimeout(watch);
+  if (!playing) return;
+  // The copy in memory failed, so stream the file itself, and say so if that fails too.
+  const file = new URL(current[playing], location.href).href;
+  if (player.src !== file) {
+    start(file);
+    return;
+  }
+  fail(
+    navigator.userAgent.includes('MicroMessenger')
+      ? "WeChat can't play the songs. Tap ··· at the top right and open this page in your browser."
+      : "The songs can't play here. Open this page in Safari or Chrome.",
+  );
 }
 
 function next() {
@@ -99,6 +137,8 @@ function next() {
   heard = new Set();
   saving = false;
   if (!current) {
+    playing = null;
+    clearTimeout(watch);
     player.pause();
     show('end');
     return;
@@ -116,6 +156,11 @@ function next() {
 
 player.addEventListener('timeupdate', () => {
   if (!playing || !player.duration) return;
+  if (player.currentTime > 0) {
+    clearTimeout(watch);
+    if ($('problem').textContent !== OFFLINE) $('problem').hidden = true;
+    if ($('ask').textContent.startsWith('Tap')) $('ask').textContent = 'Listen to both';
+  }
   section(playing).style.setProperty('--played', player.currentTime / player.duration);
   if (player.currentTime < 3) return;
   heard.add(playing);
@@ -124,6 +169,7 @@ player.addEventListener('timeupdate', () => {
     for (const node of sides) node.querySelector('.pick').disabled = false;
   }
 });
+player.addEventListener('error', stuck);
 player.addEventListener('ended', () => {
   if (playing === 'a' && !heard.has('b')) play('b');
 });
@@ -139,7 +185,7 @@ for (const node of sides) {
       current.answered = true;
       next();
     } catch {
-      fail();
+      fail(OFFLINE);
     }
   });
 }
@@ -153,13 +199,14 @@ const opened = send('POST', '../api/study', { voter: me })
     if (first) load(first);
     else next();
   });
-opened.catch(fail);
+opened.catch(() => fail(OFFLINE));
 
 $('start').addEventListener('click', async () => {
   $('start').disabled = true;
   $('start').textContent = 'Loading';
   // Must happen inside the tap itself, before any waiting, or iPhones keep it silent.
-  player.src = SILENCE;
+  const first = rounds.find((round) => !round.answered);
+  player.src = first ? first.a : SILENCE;
   player.play().catch(() => {});
   await opened.then(next, () => {});
 });

@@ -87,6 +87,18 @@ votes; the ids of the current one start with 3.
 
 The 5 votes stay in the database but are not counted. Nobody had looked at which songs they went to.
 
-## Changes since the restart
+## Playback repair, late on December 27, 2026
+
+The songs did not play on phones, so nobody could vote there. The server sent the clips without an
+audio type. The clips now have the right type and start inside the tap, and a message appears when
+they cannot play. The first screen also says "No sound? Turn off silent mode." Songs, pairs, the
+question and the voter ids are the same, and votes given on computers in the meantime count.
+
+Counting starts at 11:24:38 pm Chicago time that day (`OPENS` in `src/stylesound/study.py`), just
+before the link went out. The 4 votes from before it are the owner's own tests. They are kept but not
+counted, and nobody had looked at which songs they went to. The owner knows how the test works and
+does not vote; later checks open the page with `?check`, which uses an id that is never counted.
+
+## Changes since the repair
 
 None.
