@@ -95,6 +95,7 @@ async function load(round) {
 
 function play(side) {
   // No waiting here: phones allow sound only while they are still handling the tap.
+  checkHeard();
   playing = side;
   for (const node of sides) {
     node.style.setProperty('--played', 0);
@@ -136,6 +137,7 @@ function stuck() {
 function next() {
   current = rounds.find((round) => !round.answered) ?? null;
   heard = new Set();
+  playing = null;
   saving = false;
   $('problem').hidden = true;
   if (!current) {
@@ -159,6 +161,11 @@ function next() {
   if (rounds[at + 1]) load(rounds[at + 1]);
 }
 
+// Also asked on every tap, because some phones report progress only now and then.
+function checkHeard() {
+  if (playing && (player.currentTime >= 3 || player.ended)) markHeard();
+}
+
 function markHeard() {
   heard.add(playing);
   if (saving) return;
@@ -180,7 +187,7 @@ player.addEventListener('timeupdate', () => {
   // Some browsers never report how long a clip is. Every clip here is 15 seconds.
   const length = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : 15;
   section(playing).style.setProperty('--played', Math.min(1, player.currentTime / length));
-  if (player.currentTime >= 3) markHeard();
+  checkHeard();
 });
 player.addEventListener('error', stuck);
 player.addEventListener('ended', () => {
@@ -194,6 +201,7 @@ for (const node of sides) {
   const { side } = node.dataset;
   node.querySelector('.play').addEventListener('click', () => play(side));
   node.querySelector('.pick').addEventListener('click', async () => {
+    checkHeard();
     const unheard = ['a', 'b'].find((name) => !heard.has(name));
     if (unheard) {
       $('ask').textContent = `Listen to ${unheard.toUpperCase()} first`;
