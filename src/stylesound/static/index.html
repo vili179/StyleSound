@@ -46,21 +46,24 @@
           <button id="seen" class="link" type="button" aria-pressed="false">
             See what the model picked out
           </button>
-          <div class="tabs" id="kinds" role="group" aria-label="Kind of songs">
-            <button type="button" data-known="true" aria-pressed="true">Popular</button>
-            <button type="button" data-known="false" aria-pressed="false">Indie</button>
-          </div>
           <div class="filters">
             <label>
               Vibe
               <select id="vibe"></select>
             </label>
-            <label>
-              Genre
-              <select id="genre"></select>
-            </label>
+            <details>
+              <summary>More options</summary>
+              <div class="tabs" id="kinds" role="group" aria-label="Kind of songs">
+                <button type="button" data-known="true" aria-pressed="true">Popular</button>
+                <button type="button" data-known="false" aria-pressed="false">Indie</button>
+              </div>
+              <label>
+                Genre
+                <select id="genre"></select>
+              </label>
+              <button id="artists" class="link" type="button">Pick or block artists</button>
+            </details>
           </div>
-          <button id="artists" class="link" type="button">Pick or block artists</button>
           <button id="soft" class="link" type="button" aria-pressed="false" hidden>
             That looks like a knit. Want softer songs?
           </button>

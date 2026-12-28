@@ -97,11 +97,26 @@ function play(side) {
   // No waiting here: phones allow sound only while they are still handling the tap.
   checkHeard();
   playing = side;
-  for (const node of sides) {
-    node.style.setProperty('--played', 0);
-    node.classList.toggle('playing', node.dataset.side === side);
-  }
+  for (const node of sides) node.style.setProperty('--played', 0);
+  label();
   start(current.ready?.[side] ?? new URL(current[side], location.href).href);
+}
+
+const IDLE = { false: 'Tap to play', true: 'Play again' };
+
+// Only the song that is playing offers the choice, so there is never more than one to weigh up.
+function label() {
+  const choosing = heard.size === 2 && !saving;
+  for (const node of sides) {
+    const [song, choice] = node.children;
+    const active = node.dataset.side === playing;
+    node.classList.toggle('playing', active);
+    choice.hidden = !(active && choosing);
+    const text = choice.hidden ? (active && !player.paused ? 'Playing' : IDLE[heard.has(node.dataset.side)]) : '';
+    // Rewriting the same text would make a screen reader repeat it.
+    if (song.lastChild.textContent !== text) song.lastChild.textContent = text;
+    choice.setAttribute('aria-label', `Pick song ${node.dataset.side.toUpperCase()}`);
+  }
 }
 
 let watch = 0;
@@ -152,10 +167,6 @@ function next() {
   $('photo').alt = 'The outfit to match';
   $('count').textContent = `Outfit ${at + 1} of ${rounds.length}`;
   $('ask').textContent = 'Listen to both';
-  for (const node of sides) {
-    node.querySelector('.pick').disabled = false;
-    node.querySelector('.pick').classList.add('waiting');
-  }
   show('round');
   play('a');
   if (rounds[at + 1]) load(rounds[at + 1]);
@@ -163,18 +174,10 @@ function next() {
 
 // Also asked on every tap, because some phones report progress only now and then.
 function checkHeard() {
-  if (playing && (player.currentTime >= 3 || player.ended)) markHeard();
-}
-
-function markHeard() {
+  if (!playing || (player.currentTime < 3 && !player.ended)) return;
   heard.add(playing);
-  if (saving) return;
-  if (heard.size < 2) {
-    if ($('ask').textContent.endsWith('first')) $('ask').textContent = 'Listen to both';
-    return;
-  }
-  $('ask').textContent = 'Which one fits better?';
-  for (const node of sides) node.querySelector('.pick').classList.remove('waiting');
+  if (heard.size === 2 && !saving) $('ask').textContent = 'Which one fits better?';
+  label();
 }
 
 player.addEventListener('timeupdate', () => {
@@ -193,32 +196,35 @@ player.addEventListener('error', stuck);
 player.addEventListener('ended', () => {
   // The event can arrive after a tap has already moved on to the other song.
   if (!playing || !player.ended) return;
-  markHeard();
+  checkHeard();
   if (!heard.has('b')) play('b');
 });
 
+async function pick(side) {
+  saving = true;
+  label();
+  try {
+    await send('PUT', `../api/study/${me}/${current.place}`, { choice: side });
+    current.answered = true;
+    next();
+  } catch {
+    saving = false;
+    label();
+    fail(NOT_SAVED);
+  }
+}
+
+for (const event of ['play', 'pause']) player.addEventListener(event, label);
+
 for (const node of sides) {
   const { side } = node.dataset;
-  node.querySelector('.play').addEventListener('click', () => play(side));
-  node.querySelector('.pick').addEventListener('click', async () => {
-    checkHeard();
-    const unheard = ['a', 'b'].find((name) => !heard.has(name));
-    if (unheard) {
-      if (unheard !== playing || player.paused) play(unheard);
-      $('ask').textContent = `Listen to ${unheard.toUpperCase()} first`;
-      return;
-    }
-    saving = true;
-    for (const other of sides) other.querySelector('.pick').disabled = true;
-    try {
-      await send('PUT', `../api/study/${me}/${current.place}`, { choice: side });
-      current.answered = true;
-      next();
-    } catch {
-      saving = false;
-      for (const other of sides) other.querySelector('.pick').disabled = false;
-      fail(NOT_SAVED);
-    }
+  const [song, choice] = node.children;
+  choice.addEventListener('click', () => pick(side));
+  song.addEventListener('click', () => {
+    if (saving) return;
+    if (side !== playing || player.ended || player.error || !player.currentTime) play(side);
+    else if (player.paused) player.play().catch(() => {});
+    else player.pause();
   });
 }
 

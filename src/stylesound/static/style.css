@@ -217,6 +217,7 @@ button:hover {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
+summary:focus-visible,
 .pick:has(#file:focus-visible) label {
   outline: 3px solid #1747e0;
   outline-offset: 2px;
@@ -256,7 +257,7 @@ dd i {
 .tabs {
   display: flex;
   gap: 24px;
-  margin-top: 24px;
+  margin: 4px 0 14px;
   border-bottom: 1px solid var(--ink);
 }
 .tabs button,
@@ -274,16 +275,22 @@ dd i {
   color: var(--ink);
 }
 .filters {
-  display: flex;
-  gap: 12px 20px;
-  padding: 14px 0;
+  margin-top: 24px;
+  padding-bottom: 4px;
+}
+summary {
+  width: fit-content;
+  padding: 12px 0;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .filters label {
   display: flex;
-  flex: 0 1 220px;
   gap: 8px;
   align-items: center;
-  min-width: 0;
+  max-width: 280px;
 }
 .filters select {
   flex: 1;
@@ -297,7 +304,7 @@ dd i {
   font: inherit;
 }
 #artists {
-  margin-bottom: 8px;
+  margin: 14px 0;
 }
 #taste input[list] {
   width: 100%;
