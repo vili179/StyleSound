@@ -31,7 +31,7 @@ Methods are in [docs/evaluation.md](docs/evaluation.md).
 3. **Turn colors into a mood.** Published weights
    ([Valdez and Mehrabian, 1994](https://pubmed.ncbi.nlm.nih.gov/7996122/)) map lightness and
    saturation to two numbers: how pleasant and how energetic.
-4. **Pick songs.** PostgreSQL ranks 222 well-known and 10,292 independent songs by how close their
+4. **Pick songs.** PostgreSQL ranks 355 well-known and 10,292 independent songs by how close their
    mood tags are to those two numbers, within the genre you choose.
 
 The API is Python and FastAPI. The model runs on ONNX Runtime, on a CPU. Photos are processed in

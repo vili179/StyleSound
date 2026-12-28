@@ -2,6 +2,12 @@
 
 GENRES: dict[str, frozenset[str]] = {
     "Pop": frozenset({"pop", "electropop", "synthpop", "instrumentalpop", "popfolk", "britpop"}),
+    # No dataset tags: only the well-known songs use the next five.
+    "K-pop": frozenset(),
+    "Mandopop": frozenset(),
+    "Cantopop": frozenset(),
+    "J-pop": frozenset(),
+    "Instrumental": frozenset(),
     "Rock": frozenset(
         {"rock", "poprock", "alternative", "indie", "punkrock", "postrock", "hardrock", "grunge"}
         | {"instrumentalrock", "classicrock"}

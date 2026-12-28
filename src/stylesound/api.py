@@ -31,6 +31,7 @@ from .genres import GENRES
 from .mood import Mood, compare, describe
 from .outfit import MAX_SIDE, NoClothesFoundError, analyze, garment_palettes, shrink
 from .palette import Swatch, extract_palette
+from .vibes import VIBES
 from .vision import (
     Accessory,
     ExtrasFinder,
@@ -126,16 +127,19 @@ class SongBody(BaseModel):
     genres: list[str]
     license: str | None = Field(description="Creative Commons license of an independent song")
     comparison: str = Field(description="How the song's mood sits next to the outfit's")
+    vibe: str | None = Field(description="The requested vibe, when the song has it")
+    start: int | None = Field(description="Second of the video to start at")
     video: str | None = Field(description="YouTube video id, for the official embedded player")
     url: str
 
     @classmethod
-    def of(cls, song: songs.Song, outfit: Mood) -> "SongBody":
+    def of(cls, song: songs.Song, outfit: Mood, vibe: str | None) -> "SongBody":
         source, key = song.id.split(":", 1)
         video = key if source == "youtube" else None
         return cls(
             **{name: getattr(song, name) for name in cls.model_fields if hasattr(song, name)},
             comparison=compare(song.mood, outfit),
+            vibe=vibe if vibe in song.vibes else None,
             video=video,
             url=f"https://www.youtube.com/watch?v={key}"
             if video
@@ -146,6 +150,7 @@ class SongBody(BaseModel):
 class GenresBody(BaseModel):
     known: list[str]
     independent: list[str]
+    vibes: list[str]
 
 
 class BallotRequest(BaseModel):
@@ -250,6 +255,7 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
         return GenresBody(
             known=songs.genres(database, known=True),
             independent=songs.genres(database, known=False),
+            vibes=list(VIBES),
         )
 
     # Plain functions, not coroutines: FastAPI runs them in threads, so a slow photo or
@@ -294,12 +300,16 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
         arousal: Annotated[float, Query(ge=-1, le=1, allow_inf_nan=False)],
         known: bool = True,
         genre: str | None = None,
+        vibe: str | None = None,
         seed: Annotated[int, Query(ge=0, lt=2**31)] = 0,
     ) -> list[SongBody]:
         _check_genre(genre)
+        if vibe is not None and vibe not in VIBES:
+            raise HTTPException(422, f"Unknown vibe. Choose one of: {', '.join(VIBES)}")
         mood = Mood(valence, arousal)
         return [
-            SongBody.of(song, mood) for song in songs.match(database, mood, genre, known, seed=seed)
+            SongBody.of(song, mood, vibe)
+            for song in songs.match(database, mood, genre, known, seed=seed, vibe=vibe)
         ]
 
     @app.post("/api/study")

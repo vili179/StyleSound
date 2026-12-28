@@ -60,3 +60,10 @@ def test_well_known_and_independent_songs_stay_apart(connection: Database) -> No
 def test_only_genres_that_can_fill_a_list_are_offered(connection: Database) -> None:
     assert songs.genres(connection, known=False) == ["Pop"]
     assert songs.genres(connection, known=False, least=2) == ["Pop", "Rock", "Jazz", "Latin"]
+
+
+def test_songs_for_the_vibe_come_first_and_the_rest_fill_the_list(connection: Database) -> None:
+    connection.execute("UPDATE tracks SET vibes = '{Cold day}' WHERE id = 'jamendo:5'")
+    found = songs.match(connection, HAPPY, "Pop", False, vibe="Cold day")
+    assert found[0].id == "jamendo:5"
+    assert len(found) == 5

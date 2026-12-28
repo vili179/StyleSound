@@ -8,6 +8,7 @@ const SAMPLES = [
   'orange-jacket',
   'yellow-tracksuit',
   'green-blazer',
+  'teal-blazer',
   'blue-suit',
   'purple-dress',
   'pink-fur',
@@ -15,7 +16,7 @@ const SAMPLES = [
 const COVER = 'white-blazer';
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
 
-const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, soft: false, photo: null, url: null, song: null };
+const state = { outfit: null, known: true, genre: null, vibe: null, genres: {}, seed: 0, soft: false, photo: null, url: null, song: null };
 let chosen = null;
 // Each photo or genre change makes earlier answers stale; only the newest may draw.
 let latest = 0;
@@ -77,13 +78,18 @@ function player(song) {
   }
   // YouTube's terms ask for its own player, visible and at least 200 pixels high.
   const frame = element('iframe', {
-    src: `https://www.youtube.com/embed/${song.video}?autoplay=1&playsinline=1&rel=0`,
+    src: `https://www.youtube.com/embed/${song.video}?autoplay=1&playsinline=1&rel=0&start=${song.start}`,
     title: `${song.title} on YouTube`,
     allow: 'autoplay; encrypted-media; picture-in-picture',
     allowFullscreen: true,
     referrerPolicy: 'strict-origin-when-cross-origin',
   });
-  return element('div', { className: 'player' }, frame, elsewhere(song), story);
+  const { start } = song;
+  const from = element('p', {
+    className: 'small',
+    textContent: `Starts at ${Math.floor(start / 60)}:${String(start % 60).padStart(2, '0')}, a third of the way in. Drag to find your own 15 seconds.`,
+  });
+  return element('div', { className: 'player' }, frame, from, elsewhere(song), story);
 }
 
 function choose(row, song) {
@@ -96,9 +102,9 @@ function choose(row, song) {
   row.append(player(song));
 }
 
-/** The mood of a song, and how it differs from the outfit when it does. */
-function why({ tags, comparison }) {
-  const mood = sentence(tags.slice(0, 3).map(feeling).join(', '));
+/** The vibe when it was asked for, the mood, and how the mood differs from the outfit. */
+function why({ tags, comparison, vibe }) {
+  const mood = (vibe ? `${vibe}. ` : '') + sentence(tags.slice(0, 3).map(feeling).join(', '));
   return state.soft || comparison.startsWith('same') ? mood : `${mood} (${comparison.replace(' than your outfit', '')})`;
 }
 
@@ -125,6 +131,7 @@ async function loadSongs() {
   const arousal = state.soft ? softer(state.outfit.mood.arousal) : state.outfit.mood.arousal;
   const query = new URLSearchParams({ valence, arousal, known: state.known, seed: state.seed });
   if (state.genre) query.set('genre', state.genre);
+  if (state.vibe) query.set('vibe', state.vibe);
   try {
     const songs = await api(`api/songs?${query}`);
     if (ticket !== latest) return;
@@ -136,20 +143,14 @@ async function loadSongs() {
   }
 }
 
+const options = (names) => [
+  element('option', { value: '', textContent: 'Any' }),
+  ...names.map((name) => element('option', { textContent: name })),
+];
+
 function drawGenres() {
-  $('genres').replaceChildren(
-    ...['Any genre', ...state.genres[state.known ? 'known' : 'independent']].map((name, i) => {
-      const button = element('button', { type: 'button', textContent: name });
-      const genre = i === 0 ? null : name;
-      button.setAttribute('aria-pressed', String(genre === state.genre));
-      button.addEventListener('click', () => {
-        state.genre = genre;
-        press($('genres'), button);
-        loadSongs();
-      });
-      return button;
-    }),
-  );
+  $('genre').replaceChildren(...options(state.genres[state.known ? 'known' : 'independent']));
+  $('genre').value = state.genre ?? '';
 }
 
 function drawOutfit() {
@@ -280,6 +281,12 @@ $('soft').addEventListener('click', () => {
   $('soft').setAttribute('aria-pressed', String(state.soft));
   loadSongs();
 });
+for (const id of ['vibe', 'genre'])
+  $(id).addEventListener('change', ({ target }) => {
+    state[id] = target.value || null;
+    state.seed = 0;
+    loadSongs();
+  });
 $('seen').addEventListener('click', () => showSeen(!$('photo').classList.contains('seen')));
 $('story').addEventListener('click', openCard);
 $('more').addEventListener('click', () => {
@@ -301,6 +308,7 @@ $('keep').addEventListener('click', async () => {
 try {
   state.genres = await api('api/genres');
   drawGenres();
+  $('vibe').replaceChildren(...options(state.genres.vibes));
   await useSample(COVER, $('samples').children[SAMPLES.indexOf(COVER)]);
 } catch (error) {
   showProblem(error);
