@@ -100,5 +100,5 @@ def shown_name(lab: FloatArray) -> str:
     if name == "brown" and lab[0] > 60 and lab[2] > 60:
         return "yellow"
     if name in ("gray", "white") and lab[0] > 65 and lab[1] > -3 and lab[2] > 5:
-        return "cream" if lab[0] > 79 else "beige"
+        return "cream" if lab[0] > 81 else "beige"
     return name
