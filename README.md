@@ -5,7 +5,7 @@
 Upload a photo of your outfit and get five songs that go with it, for people who can never decide
 which song to put on a story.
 
-![An orange jacket and black trousers, their colours, and the songs StyleSound picked](docs/screenshot.png)
+![A blue suit, its colours, and the songs StyleSound picked](docs/screenshot.png)
 
 - Five songs with a short reason for each, from hits you know or from new artists
 - Colours of hats, glasses, bags and shoes, and softer songs for knitwear
@@ -119,7 +119,7 @@ code was written with an AI assistant.
 | Training and test photos, Fashionpedia | Each photographer's own licence, many non-commercial; not redistributed here |
 | Well-known songs | Played by YouTube; only titles and video ids are stored |
 | Clips in the blind test | The Creative Commons licence of each song, listed on the credits page |
-| Example and blind test photos | Unsplash and Pexels licences |
+| Example and blind test photos | [Unsplash licence](https://unsplash.com/license); photographers are named on the [credits page](https://stylesound.onrender.com/study/credits.html) |
 | Colour names, XKCD colour survey | CC0 |
 | Pretrained baseline, [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) | Apache 2.0 |
 

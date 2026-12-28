@@ -1,7 +1,7 @@
 import { $, drawOutfitCard, drops, element, feeling, light, sentence, sharePicture } from './shared.js';
 import { save } from './store.js';
 
-const SAMPLES = ['orange-jacket', 'burgundy-sweater', 'velvet-skirt', 'red-coat'];
+const SAMPLES = ['blue-suit', 'fringe-pants', 'golf-whites', 'tailored-vest'];
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
 
 const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, soft: false, photo: null, url: null };

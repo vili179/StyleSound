@@ -104,7 +104,8 @@ ten reports are right, and the table comes from 3,000 more. No photo is in two o
 
 **Reading.** No threshold made scarves reliable, so the app does not show them. It finds one knit
 in five, so it only offers softer songs as an option and never switches by itself. Accessories are
-shown but do not change the mood.
+shown but do not change the mood. Glasses with clear lenses are left out, because the colour read
+there is the skin behind them.
 
 The first rule counted labelled pixels. It found 31% of hats and 13% of bags. Going by the model's
 ten most confident pixels raised that to 61% and 31%. The second rule was picked on the 1,500

@@ -85,6 +85,10 @@ def open_ballot(connection: Connection[Any], voter: UUID, pairs: Mapping[str, Pa
     with connection.transaction():
         # Two tabs opening at once must not each draw a ballot.
         connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (str(voter),))
+        # A ballot drawn before the outfits were last changed cannot be shown any more.
+        connection.execute(
+            "DELETE FROM ballots WHERE voter = %s AND pair <> ALL(%s)", (voter, list(pairs))
+        )
         exists = connection.execute("SELECT 1 FROM ballots WHERE voter = %s LIMIT 1", (voter,))
         if exists.fetchone() is None:
             drawn = draw(list(pairs.values()), ROUNDS, secrets.SystemRandom())
@@ -137,11 +141,12 @@ class Results(BaseModel):
     """Per voter, in random order: pair id, and whether the matched song was chosen."""
 
 
-def turnout(connection: Connection[Any]) -> tuple[int, int]:
+def turnout(connection: Connection[Any], pairs: Mapping[str, Pair]) -> tuple[int, int]:
     """Return how many people voted and how many votes there are, without the result."""
     row = connection.execute(
-        "SELECT count(DISTINCT voter), count(*) FROM ballots WHERE voted_at < %s AND voter > %s",
-        (CLOSES, LAST_CHECK_VOTER),
+        "SELECT count(DISTINCT voter), count(*) FROM ballots"
+        " WHERE voted_at < %s AND voter > %s AND pair = ANY(%s)",
+        (CLOSES, LAST_CHECK_VOTER, list(pairs)),
     ).fetchone()
     assert row is not None
     return row[0], row[1]
@@ -164,10 +169,11 @@ def interval(voters: Sequence[Sequence[bool]], draws: int = 10_000) -> tuple[flo
 def results(connection: Connection[Any], pairs: Mapping[str, Pair]) -> Results | None:
     """Count the votes the way docs/blind-test.md fixed before the first one."""
     rows = connection.execute(
-        "SELECT voter, pair, choice = matched_side FROM ballots WHERE voted_at < %s AND voter > %s"
+        "SELECT voter, pair, choice = matched_side FROM ballots"
+        " WHERE voted_at < %s AND voter > %s AND pair = ANY(%s)"
         # Hashed, so the order does not follow when people voted.
         " ORDER BY md5(voter::text), place",
-        (CLOSES, LAST_CHECK_VOTER),
+        (CLOSES, LAST_CHECK_VOTER, list(pairs)),
     ).fetchall()
     ballots: dict[UUID, dict[str, bool]] = defaultdict(dict)
     shown: Counter[tuple[str, str]] = Counter()

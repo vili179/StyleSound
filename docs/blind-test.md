@@ -20,8 +20,9 @@ It takes about two minutes.
 
 ## Fixed before voting
 
-- **Outfits:** ten photos without a visible face, chosen by hand for a spread of
-  colours and moods, before any songs were drawn.
+- **Outfits:** ten styled photos in a real place, the kind people post with music. Five show
+  menswear and five womenswear, across tailoring, sporty and casual. Chosen by hand for a
+  spread of colours before any songs were drawn.
 - **Songs:** 766 tracks from the MTG-Jamendo dataset. These are the tracks in 12 of its 100
   audio folders (folders drawn at random) that StyleSound can place and whose licence allows
   excerpts. Independent music, so few voters will know a song already.

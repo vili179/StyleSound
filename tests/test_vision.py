@@ -8,11 +8,11 @@ from PIL import Image
 from stylesound.vision import GARMENTS, OnnxExtrasFinder, OnnxGarmentFinder
 
 MODELS = Path("models")
-SAMPLES = Path("src/stylesound/static/samples")
+PHOTOS = Path("tests/photos")
 
 
 def test_garments_are_told_apart() -> None:
-    image = Image.open(SAMPLES / "orange-jacket.jpg").convert("RGB")
+    image = Image.open(PHOTOS / "orange-jacket.jpg").convert("RGB")
     labels = OnnxGarmentFinder(MODELS / "garments.onnx").find(image)
     assert labels.shape == (image.height, image.width)
     height = {
@@ -25,7 +25,7 @@ def test_garments_are_told_apart() -> None:
     ("sample", "worn"), [("orange-jacket", "shoes"), ("red-coat", "hat")], ids=str
 )
 def test_accessories_are_found(sample: str, worn: str) -> None:
-    image = Image.open(SAMPLES / f"{sample}.jpg").convert("RGB")
+    image = Image.open(PHOTOS / f"{sample}.jpg").convert("RGB")
     found = OnnxExtrasFinder(MODELS / "extras.onnx").find(image).accessories
     assert worn in found
     assert all(mask.shape == (image.height, image.width) for mask in found.values())

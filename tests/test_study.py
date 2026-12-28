@@ -126,10 +126,20 @@ def test_results_count_choices_of_the_matched_song(connection: Database) -> None
     assert sum(tally.matched_chosen for tally in found.by_genre.values()) == 8
 
 
+def test_votes_on_retired_outfits_are_dropped(connection: Database) -> None:
+    voter = uuid.uuid4()
+    retired = {f"old-{id_}": pair for id_, pair in PAIRS.items()}
+    old = {id_: pair.model_copy(update={"id": id_}) for id_, pair in retired.items()}
+    vote(connection, voter, open_ballot(connection, voter, old)[0].place, "a")
+    assert study.turnout(connection, PAIRS) == (0, 0)
+    assert results(connection, PAIRS) is None
+    assert not any(r.answered for r in open_ballot(connection, voter, PAIRS))
+
+
 def test_checks_of_the_live_site_are_not_counted(connection: Database) -> None:
     for voter in (uuid.UUID(int=1), study.LAST_CHECK_VOTER):
         vote(connection, voter, open_ballot(connection, voter, PAIRS)[0].place, "a")
-    assert study.turnout(connection) == (0, 0)
+    assert study.turnout(connection, PAIRS) == (0, 0)
     assert results(connection, PAIRS) is None
 
 
