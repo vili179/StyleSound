@@ -4,54 +4,56 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>StyleSound</title>
-    <meta name="description" content="Upload your outfit and get five songs that go with it." />
+    <meta name="description" content="Drop a fit pic, get five songs that match." />
     <meta property="og:title" content="StyleSound" />
-    <meta property="og:description" content="Upload your outfit and get five songs that go with it." />
+    <meta property="og:description" content="Drop a fit pic, get five songs that match." />
     <link rel="icon" href="icon.svg" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700&family=Funnel+Sans:wght@400;600&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
+    <div class="light"></div>
+    <header>
+      <h1>StyleSound</h1>
+      <a class="pill glass" href="mine.html">My outfits</a>
+    </header>
     <main>
       <section class="look" aria-label="Your outfit">
-        <header>
-          <h1>StyleSound</h1>
-          <a href="mine.html">My outfits</a>
-        </header>
         <div class="photo" id="photo">
           <img id="full" alt="The chosen photo" />
           <img id="clothes" alt="" />
-          <p id="busy" role="status" hidden>Looking at the outfit</p>
+          <p id="busy" class="glass" role="status" hidden>Listening to your outfit</p>
         </div>
-        <div class="pick">
-          <label class="upload" for="file">Use your photo</label>
+        <div class="pick glass">
+          <label class="upload solid" for="file">Upload a fit pic</label>
           <input id="file" type="file" accept="image/jpeg,image/png,image/webp" />
           <div id="samples" class="samples" role="group" aria-label="Example photos"></div>
         </div>
-        <p class="small">Your photo is never stored.</p>
+        <p class="small">Upload an outfit, get five songs. We never store your photo.</p>
       </section>
 
       <section class="result" aria-live="polite">
         <p id="problem" role="alert" hidden></p>
         <div id="outcome" hidden>
           <h2 id="summary"></h2>
-          <div id="garments"></div>
-          <p id="wearing" hidden></p>
-          <div class="tabs" id="kinds" role="group" aria-label="Kind of songs">
-            <button type="button" data-known="true" aria-pressed="true">Songs you know</button>
-            <button type="button" data-known="false" aria-pressed="false">New artists</button>
-          </div>
-          <div class="genres" id="genres" role="group" aria-label="Genre"></div>
+          <dl id="label" class="label glass"></dl>
           <button id="soft" type="button" aria-pressed="false" hidden>
             Cozy knit? Try softer songs
           </button>
-          <ol id="songs" class="songs"></ol>
-          <button id="more" type="button">Show 5 more</button>
+          <div class="playlist glass">
+            <div class="tabs" id="kinds" role="group" aria-label="Kind of songs">
+              <button type="button" data-known="true" aria-pressed="true">Songs you know</button>
+              <button type="button" data-known="false" aria-pressed="false">New artists</button>
+            </div>
+            <div class="genres" id="genres" role="group" aria-label="Genre"></div>
+            <ol id="songs" class="songs"></ol>
+            <button id="more" type="button">Five more</button>
+          </div>
         </div>
       </section>
     </main>
@@ -72,9 +74,7 @@
         <button id="keep" type="button">Add to My outfits</button>
         <button id="close" type="button">Close</button>
       </div>
-      <p id="kept" class="small" role="status">
-        My outfits stays on this device.
-      </p>
+      <p id="kept" class="small" role="status">My outfits stays on this device.</p>
     </dialog>
   </body>
 </html>

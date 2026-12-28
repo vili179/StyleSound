@@ -1,5 +1,7 @@
 # StyleSound
 
+**[Try it](https://stylesound.onrender.com)** or [take the two-minute blind test](https://stylesound.onrender.com/study/).
+
 Upload a photo of your outfit and get five songs that go with it, for people who can never decide
 which song to put on a story.
 

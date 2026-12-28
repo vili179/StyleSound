@@ -1,4 +1,4 @@
-import { $, accent, drawOutfitCard, element, sentence, sharePicture, textOn } from './shared.js';
+import { $, drawOutfitCard, drops, element, feeling, light, sentence, sharePicture } from './shared.js';
 import { save } from './store.js';
 
 const SAMPLES = ['orange-jacket', 'burgundy-sweater', 'velvet-skirt', 'red-coat'];
@@ -73,11 +73,11 @@ function songRow(song) {
     element('span', { textContent: [song.artist, song.year].filter(Boolean).join(', ') }),
     element('span', {
       className: 'why',
-      textContent: sentence(song.tags.slice(0, 3).join(', ')) + (state.soft ? '' : `: ${song.comparison}`),
+      textContent: sentence(song.tags.slice(0, 3).map(feeling).join(', ')) + (state.soft ? '' : `: ${song.comparison}`),
     }),
   );
-  const use = element('button', { type: 'button', className: 'use', textContent: 'Use this' });
-  use.setAttribute('aria-label', `Use ${song.title} for a story card`);
+  const use = element('button', { type: 'button', className: 'use', textContent: 'Share' });
+  use.setAttribute('aria-label', `Share your outfit with ${song.title}`);
   use.addEventListener('click', () => openCard(song));
   const row = element('li');
   if (song.video) {
@@ -133,34 +133,27 @@ function drawGenres() {
 }
 
 function drawOutfit() {
-  const { palette, garments, words, mask } = state.outfit;
-  const background = accent(palette);
-  document.documentElement.style.setProperty('--main', background);
-  document.documentElement.style.setProperty('--on-main', textOn(background));
+  const { palette, garments, accessories, knit, words, mask } = state.outfit;
+  light(palette);
   $('clothes').src = state.url;
   $('clothes').style.webkitMaskImage = $('clothes').style.maskImage = `url(${mask})`;
   $('photo').classList.add('found');
-  $('summary').textContent = `Mostly ${palette[0].name}. Sounds ${words.join(' and ')}.`;
-  $('garments').replaceChildren(
-    ...garments.map(({ kind, palette: colors }) => {
-      const bar = element(
+  $('summary').textContent = `This outfit sounds ${words.map(feeling).join(' and ')}`;
+  const worn = [
+    ...garments.map(({ kind, palette: colors }) => [KINDS[kind], colors]),
+    ...accessories.map(({ kind, color }) => [sentence(kind), [color]]),
+  ];
+  $('label').replaceChildren(
+    ...worn.map(([kind, colors]) => {
+      const names = [...new Set(colors.filter(({ share }) => share >= 0.16).map(({ name }) => name))];
+      return element(
         'div',
-        { className: 'bar' },
-        ...colors.map((color) => {
-          const block = element('span', {
-            title: `${color.name}, ${Math.round(color.share * 100)}%`,
-            textContent: color.share >= 0.16 ? color.name : '',
-          });
-          block.style.cssText = `flex:${color.share};background:${color.hex};color:${textOn(color.hex)}`;
-          return block;
-        }),
+        {},
+        element('dt', { textContent: kind }),
+        element('dd', {}, drops(colors), names.join(', ')),
       );
-      return element('div', { className: 'garment' }, element('span', { textContent: KINDS[kind] }), bar);
     }),
   );
-  const { accessories, knit } = state.outfit;
-  $('wearing').textContent = `With ${accessories.map(({ kind, color }) => `${color.name} ${kind}`).join(', ')}`;
-  $('wearing').hidden = accessories.length === 0;
   $('soft').hidden = !knit;
   $('soft').setAttribute('aria-pressed', 'false');
   $('outcome').hidden = false;
@@ -235,6 +228,9 @@ for (const name of SAMPLES) {
   );
   $('samples').append(button);
 }
+$('full').addEventListener('load', ({ target }) =>
+  $('photo').style.setProperty('--ratio', target.naturalWidth / target.naturalHeight),
+);
 $('file').addEventListener('change', ({ target }) => {
   const [file] = target.files;
   if (!file) return;
