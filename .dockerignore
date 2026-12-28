@@ -4,4 +4,5 @@
 !README.md
 !src
 !models/garments.onnx
+!models/extras.onnx
 !scripts/load_songs.py
