@@ -21,7 +21,7 @@ import psycopg
 
 from stylesound.genres import families
 from stylesound.mood import TAG_MOODS, tags_mood
-from stylesound.songs import create_schema
+from stylesound.songs import create_schema, credited
 from stylesound.vibes import VIBES, title_patterns
 
 COMMIT = "cafd8e20c265ed84f1e61f1c875327971f43a62f"
@@ -74,7 +74,7 @@ def independent() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
         placed_tags = [tag for tag in tags if tag in TAG_MOODS]
         id_ = f"jamendo:{track}"
         about = (html.unescape(title), html.unescape(artist), None, licenses[track], placed_tags)
-        tracks.append((id_, *about, *placed.mood, placed.spread, [], None))
+        tracks.append((id_, *about, *placed.mood, placed.spread, [], None, []))
         links.extend((id_, name) for name in genre_names)
     return tracks, links
 
@@ -88,7 +88,17 @@ def well_known() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
         assert placed is not None, song["title"]
         id_ = f"youtube:{song['video']}"
         about = (song["title"], song["artist"], song["year"], None, song["tags"])
-        tracks.append((id_, *about, *placed.mood, placed.spread, song["vibes"], song["start"]))
+        tracks.append(
+            (
+                id_,
+                *about,
+                *placed.mood,
+                placed.spread,
+                song["vibes"],
+                song["start"],
+                credited(song["artist"]),
+            )
+        )
         links.extend((id_, genre) for genre in song["genres"])
     return tracks, links
 
@@ -109,7 +119,8 @@ def main() -> None:
         )
         with connection.cursor() as cursor:
             columns = (
-                "id, title, artist, year, license, tags, valence, arousal, spread, vibes, start"
+                "id, title, artist, year, license, tags, valence, arousal, spread,"
+                " vibes, start, artists"
             )
             with cursor.copy(f"COPY tracks ({columns}) FROM STDIN") as copy:
                 for row in tracks:

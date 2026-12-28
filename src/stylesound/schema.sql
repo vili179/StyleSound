@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS tracks (
 ALTER TABLE tracks ADD COLUMN IF NOT EXISTS vibes text[] NOT NULL DEFAULT '{}';
 -- Second of the video to start at.
 ALTER TABLE tracks ADD COLUMN IF NOT EXISTS start integer;
+-- Everyone credited on a well-known song, one by one, so a person can ask for more of them or
+-- for none. Empty for independent songs, where `artist` is one name.
+ALTER TABLE tracks ADD COLUMN IF NOT EXISTS artists text[] NOT NULL DEFAULT '{}';
 
 CREATE TABLE IF NOT EXISTS track_genres (
     track_id text NOT NULL REFERENCES tracks (id) ON DELETE CASCADE,
