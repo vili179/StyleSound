@@ -1,109 +1,128 @@
 [
   {
-    "id": "2-black-suit-1",
+    "id": "3-black-suit-1",
     "outfit": "black-suit",
-    "genre": "Classical",
+    "genre": "Electronic",
     "matched": {
-      "file": "3554017f8371.m4a",
-      "song": "jamendo:707474",
-      "title": "Broceliande",
-      "artist": "Prana WORLD",
-      "license": "by-nc-sa"
-    },
-    "random": {
-      "file": "af7a5647bd30.m4a",
-      "song": "jamendo:1128045",
-      "title": "J.S.Bach - Sarabande from Violin Partita No.1 BWV 1002",
-      "artist": "Frank Harper",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-black-suit-2",
-    "outfit": "black-suit",
-    "genre": "Pop",
-    "matched": {
-      "file": "d7059b946f8d.m4a",
-      "song": "jamendo:1150738",
-      "title": "Disappear (Instrumental Version)",
-      "artist": "Josh Woodward",
-      "license": "by"
-    },
-    "random": {
-      "file": "0f9d4a558a69.m4a",
-      "song": "jamendo:19205",
-      "title": "Good times are coming",
-      "artist": "Denis RICHARD",
+      "file": "1c06f9e18228.m4a",
+      "song": "jamendo:1338011",
+      "title": "MOSSS - Rassvety",
+      "artist": "MOSSS",
       "license": "by-sa"
+    },
+    "random": {
+      "file": "be3e1f3abc9a.m4a",
+      "song": "jamendo:945192",
+      "title": "Sunshine",
+      "artist": "Disconauts Music Production",
+      "license": "by-nc-sa"
     }
   },
   {
-    "id": "2-black-suit-3",
+    "id": "3-black-suit-2",
     "outfit": "black-suit",
     "genre": "Ambient",
     "matched": {
-      "file": "3b2310f85f38.m4a",
-      "song": "jamendo:594261",
-      "title": "Metsänpeitto",
-      "artist": "Tapani Sysimetsä",
-      "license": "by-nc-sa"
+      "file": "45083196caf4.m4a",
+      "song": "jamendo:1233764",
+      "title": "Gravity Trace",
+      "artist": "WooDMooD",
+      "license": "by"
     },
     "random": {
-      "file": "8f446e014128.m4a",
-      "song": "jamendo:80138",
-      "title": "Sencillo y humano (flute)",
-      "artist": "BrunoXe",
+      "file": "c1a568083267.m4a",
+      "song": "jamendo:1239476",
+      "title": "Once",
+      "artist": "Chill Carrier",
       "license": "by"
     }
   },
   {
-    "id": "2-blue-tennis-1",
-    "outfit": "blue-tennis",
-    "genre": "Folk",
+    "id": "3-black-suit-3",
+    "outfit": "black-suit",
+    "genre": "Rock",
     "matched": {
-      "file": "764dd639f856.m4a",
-      "song": "jamendo:341549",
-      "title": "Fooled by love",
-      "artist": "Tymphony",
+      "file": "792ae3d2adbc.m4a",
+      "song": "jamendo:1231592",
+      "title": "Hidden Danger",
+      "artist": "Omega+",
       "license": "by-sa"
     },
     "random": {
-      "file": "204cf25ea0cc.m4a",
-      "song": "jamendo:1157349",
-      "title": "A Traves del Viento",
-      "artist": "Samuel Martinez",
-      "license": "by-nc-sa"
+      "file": "3e51567b6afd.m4a",
+      "song": "jamendo:1177028",
+      "title": "Breath of Love (Instrumental)",
+      "artist": "Moira Waugh",
+      "license": "by-nc"
     }
   },
   {
-    "id": "2-blue-tennis-2",
-    "outfit": "blue-tennis",
-    "genre": "Rock",
-    "matched": {
-      "file": "aa384dbd6e14.m4a",
-      "song": "jamendo:1024405",
-      "title": "inside",
-      "artist": "Stefano mocini",
-      "license": "by-nc-sa"
-    },
-    "random": {
-      "file": "c660e1e838e0.m4a",
-      "song": "jamendo:1133553",
-      "title": "Western Dance",
-      "artist": "Plastic3",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-blue-tennis-3",
+    "id": "3-blue-tennis-1",
     "outfit": "blue-tennis",
     "genre": "Pop",
     "matched": {
-      "file": "caa15adb0485.m4a",
-      "song": "jamendo:1159745",
-      "title": "the next market day",
-      "artist": "Ceilí Moss",
+      "file": "0a3ec0de64fc.m4a",
+      "song": "jamendo:1101285",
+      "title": "A Step Towards",
+      "artist": "Oleg O. Kachanko",
       "license": "by-sa"
+    },
+    "random": {
+      "file": "1845e3e7a329.m4a",
+      "song": "jamendo:1364321",
+      "title": "Green Light (Instrumental)",
+      "artist": "The.madpix.project",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-blue-tennis-2",
+    "outfit": "blue-tennis",
+    "genre": "Rock",
+    "matched": {
+      "file": "b24b4090bcff.m4a",
+      "song": "jamendo:1310245",
+      "title": "Rainy Town",
+      "artist": "Luno",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "6ba9ef229511.m4a",
+      "song": "jamendo:887211",
+      "title": "City",
+      "artist": "WE ARE FM",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-blue-tennis-3",
+    "outfit": "blue-tennis",
+    "genre": "Ambient",
+    "matched": {
+      "file": "066f4d79ffe7.m4a",
+      "song": "jamendo:1291397",
+      "title": "So Glad I am Here",
+      "artist": "The Grus",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "9e019827af51.m4a",
+      "song": "jamendo:1396996",
+      "title": "the earl of shaffer",
+      "artist": "Transient",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-denim-jordans-1",
+    "outfit": "denim-jordans",
+    "genre": "Pop",
+    "matched": {
+      "file": "138a4879766d.m4a",
+      "song": "jamendo:1337511",
+      "title": "Atlantis",
+      "artist": "Abscondo",
+      "license": "by"
     },
     "random": {
       "file": "b98667198aa5.m4a",
@@ -114,351 +133,408 @@
     }
   },
   {
-    "id": "2-denim-jordans-1",
+    "id": "3-denim-jordans-2",
     "outfit": "denim-jordans",
-    "genre": "Ambient",
-    "matched": {
-      "file": "d72dff3343d8.m4a",
-      "song": "jamendo:325197",
-      "title": "Summer Slumber",
-      "artist": "Olga Scotland",
-      "license": "by-nc-sa"
-    },
-    "random": {
-      "file": "ad9249af27a5.m4a",
-      "song": "jamendo:1090653",
-      "title": "Jasmine yellow",
-      "artist": "RoeAudionews",
-      "license": "by-sa"
-    }
-  },
-  {
-    "id": "2-denim-jordans-2",
-    "outfit": "denim-jordans",
-    "genre": "Folk",
-    "matched": {
-      "file": "d52af16950ce.m4a",
-      "song": "jamendo:244797",
-      "title": "Red Castle",
-      "artist": "The Dada Weatherman",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "c94241d1fb40.m4a",
-      "song": "jamendo:1387749",
-      "title": "Brady Harris Band - Blue",
-      "artist": "Brady Harris",
-      "license": "by-nc"
-    }
-  },
-  {
-    "id": "2-denim-jordans-3",
-    "outfit": "denim-jordans",
-    "genre": "Pop",
-    "matched": {
-      "file": "7dec6e8a3fab.m4a",
-      "song": "jamendo:662053",
-      "title": "Release The Kites",
-      "artist": "JoosTVD",
-      "license": "by-nc-sa"
-    },
-    "random": {
-      "file": "e444a6d92ec6.m4a",
-      "song": "jamendo:3349",
-      "title": "Traverse le Temps",
-      "artist": "Mel's",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-houndstooth-set-1",
-    "outfit": "houndstooth-set",
     "genre": "Rock",
     "matched": {
-      "file": "a247fcc04cb9.m4a",
-      "song": "jamendo:790449",
-      "title": "She melts",
-      "artist": "BOREA",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "18d04e6ccc95.m4a",
-      "song": "jamendo:1356349",
-      "title": "I'm Not Looking For Love",
-      "artist": "The Vow",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-houndstooth-set-2",
-    "outfit": "houndstooth-set",
-    "genre": "Classical",
-    "matched": {
-      "file": "d8011775eefb.m4a",
-      "song": "jamendo:890565",
-      "title": "zero-project - 12 - The path of the lost thoughts",
-      "artist": "Zero-project",
-      "license": "by"
-    },
-    "random": {
-      "file": "674a100bdd70.m4a",
-      "song": "jamendo:1400505",
-      "title": "Suivre Son Chemin",
-      "artist": "Elecmutec",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-houndstooth-set-3",
-    "outfit": "houndstooth-set",
-    "genre": "Ambient",
-    "matched": {
-      "file": "2685abc63cb7.m4a",
-      "song": "jamendo:785651",
-      "title": "Avant de partir - INSTRUMENTAL VERSION",
-      "artist": "Löhstana David",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "e8deed9b0ba0.m4a",
-      "song": "jamendo:594265",
-      "title": "Aamunkoi",
-      "artist": "Tapani Sysimetsä",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-jordans-red-bag-1",
-    "outfit": "jordans-red-bag",
-    "genre": "Ambient",
-    "matched": {
-      "file": "550ed719fd13.m4a",
-      "song": "jamendo:523751",
-      "title": "L'étoile (Part1)",
-      "artist": "Human",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "e30fb1bb2c58.m4a",
-      "song": "jamendo:1299805",
-      "title": "On My Way",
-      "artist": "Udo Vismann",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-jordans-red-bag-2",
-    "outfit": "jordans-red-bag",
-    "genre": "Pop",
-    "matched": {
-      "file": "8a61f49495d6.m4a",
-      "song": "jamendo:242738",
-      "title": "Stranger Guest",
-      "artist": "The Dada Weatherman",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "272a04cf3d3d.m4a",
-      "song": "jamendo:48165",
-      "title": "N'abandonne pas",
-      "artist": "ALEXANDRE CHALON",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-jordans-red-bag-3",
-    "outfit": "jordans-red-bag",
-    "genre": "Rock",
-    "matched": {
-      "file": "29951874fc71.m4a",
-      "song": "jamendo:1390338",
-      "title": "Picture",
-      "artist": "Brady Harris",
-      "license": "by-nc"
-    },
-    "random": {
-      "file": "a8b0b2b9a9d0.m4a",
-      "song": "jamendo:1310233",
-      "title": "Solemn Star",
+      "file": "7bfc37bc72f9.m4a",
+      "song": "jamendo:1310234",
+      "title": "Wanderlust",
       "artist": "Luno",
       "license": "by-sa"
-    }
-  },
-  {
-    "id": "2-pink-coat-1",
-    "outfit": "pink-coat",
-    "genre": "Rock",
-    "matched": {
-      "file": "b034fccf55a2.m4a",
-      "song": "jamendo:768905",
-      "title": "anything but hopeless",
-      "artist": "Rendezvous Park",
-      "license": "by-nc-sa"
     },
     "random": {
-      "file": "d77f8094bb70.m4a",
-      "song": "jamendo:957933",
-      "title": "A White Rabbit in a Pool of",
-      "artist": "Strawberry Lemonade",
-      "license": "by-sa"
-    }
-  },
-  {
-    "id": "2-pink-coat-2",
-    "outfit": "pink-coat",
-    "genre": "Ambient",
-    "matched": {
-      "file": "84d6b1c124df.m4a",
-      "song": "jamendo:1034238",
-      "title": "Reflections",
-      "artist": "EGA",
-      "license": "by-nc-sa"
-    },
-    "random": {
-      "file": "dcf451dcd833.m4a",
-      "song": "jamendo:1346551",
-      "title": "Autumn waltz",
-      "artist": "Airmusic",
+      "file": "8b29cf13a9f5.m4a",
+      "song": "jamendo:1408985",
+      "title": "Valley of Gold 60 sec Version",
+      "artist": "BDKSonic",
       "license": "by-nc"
     }
   },
   {
-    "id": "2-pink-coat-3",
-    "outfit": "pink-coat",
-    "genre": "Classical",
+    "id": "3-denim-jordans-3",
+    "outfit": "denim-jordans",
+    "genre": "Hip-hop",
     "matched": {
-      "file": "db7226cacf7f.m4a",
-      "song": "jamendo:1385297",
-      "title": "Growing",
-      "artist": "Julien Lussiez",
-      "license": "by-nc-sa"
+      "file": "f286e143aaf9.m4a",
+      "song": "jamendo:1350851",
+      "title": "new moon",
+      "artist": "Tet production",
+      "license": "by-sa"
     },
     "random": {
-      "file": "434ec8a0285e.m4a",
-      "song": "jamendo:1128049",
-      "title": "J.S.Bach - Chorale setting \"Gib dich zufrieden und sei stille\" in F Major BWV 510",
-      "artist": "Frank Harper",
+      "file": "40def0f85aef.m4a",
+      "song": "jamendo:1342153",
+      "title": "give me up",
+      "artist": "Naturalbodyartist",
       "license": "by-nc-sa"
     }
   },
   {
-    "id": "2-red-track-jacket-1",
-    "outfit": "red-track-jacket",
+    "id": "3-houndstooth-set-1",
+    "outfit": "houndstooth-set",
     "genre": "Electronic",
     "matched": {
-      "file": "d799fc351c90.m4a",
-      "song": "jamendo:957938",
-      "title": "Chomp Bite Chew",
-      "artist": "Strawberry Lemonade",
-      "license": "by-sa"
+      "file": "c5fcefefc681.m4a",
+      "song": "jamendo:1013822",
+      "title": "Johaness Gilther - Fly With Me",
+      "artist": "2Inventions",
+      "license": "by-nc-sa"
     },
     "random": {
-      "file": "8e01f89fe8b6.m4a",
-      "song": "jamendo:1035762",
-      "title": "Lonesome Hill",
-      "artist": "Dreamweaver",
+      "file": "64984041bfc3.m4a",
+      "song": "jamendo:945204",
+      "title": "Believe Me",
+      "artist": "Disconauts Music Production",
       "license": "by-nc-sa"
     }
   },
   {
-    "id": "2-red-track-jacket-2",
-    "outfit": "red-track-jacket",
-    "genre": "Classical",
+    "id": "3-houndstooth-set-2",
+    "outfit": "houndstooth-set",
+    "genre": "Ambient",
     "matched": {
-      "file": "655cd47c3407.m4a",
-      "song": "jamendo:1332945",
-      "title": "Rondo Contredanse / Piano II",
-      "artist": "Michał Jałochowski",
+      "file": "45a3532247dd.m4a",
+      "song": "jamendo:1291388",
+      "title": "Welcome To The Night",
+      "artist": "The Grus",
       "license": "by-nc-sa"
     },
     "random": {
-      "file": "1fad17275841.m4a",
-      "song": "jamendo:1205062",
-      "title": "Infinita tristeza",
-      "artist": "JLTM",
-      "license": "by-sa"
-    }
-  },
-  {
-    "id": "2-red-track-jacket-3",
-    "outfit": "red-track-jacket",
-    "genre": "Pop",
-    "matched": {
-      "file": "1b3aa9689721.m4a",
-      "song": "jamendo:1094474",
-      "title": "Stitches (Instrumental)",
-      "artist": "Lilly Wolf",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "a391aee50738.m4a",
-      "song": "jamendo:1221753",
-      "title": "Too Far",
-      "artist": "Nilro",
-      "license": "by"
-    }
-  },
-  {
-    "id": "2-sage-tank-1",
-    "outfit": "sage-tank",
-    "genre": "Folk",
-    "matched": {
-      "file": "a7203cfb4765.m4a",
-      "song": "jamendo:78733",
-      "title": "Honcho Graham From Birmingham",
-      "artist": "Josh Woodward",
-      "license": "by"
-    },
-    "random": {
-      "file": "e1dbaf9bc203.m4a",
-      "song": "jamendo:457238",
-      "title": "párvula",
-      "artist": "Ton",
+      "file": "4c50d794903e.m4a",
+      "song": "jamendo:1400064",
+      "title": "Bridge To Island",
+      "artist": "Café Del Chillia ",
       "license": "by-nc-sa"
     }
   },
   {
-    "id": "2-sage-tank-2",
-    "outfit": "sage-tank",
-    "genre": "Pop",
+    "id": "3-houndstooth-set-3",
+    "outfit": "houndstooth-set",
+    "genre": "Rock",
     "matched": {
-      "file": "85af7d6e204b.m4a",
-      "song": "jamendo:162038",
-      "title": "Don't Close Your Eyes",
-      "artist": "Josh Woodward",
-      "license": "by"
+      "file": "0bf4ff6ffbab.m4a",
+      "song": "jamendo:1356874",
+      "title": "Spacedust (Outro)",
+      "artist": "The Vow",
+      "license": "by-nc-sa"
     },
     "random": {
-      "file": "779e2f6ab9b1.m4a",
-      "song": "jamendo:1110749",
-      "title": "Tuxes",
+      "file": "0bff2b10f857.m4a",
+      "song": "jamendo:604696",
+      "title": "One Of A Kind",
+      "artist": "Sean T Wright",
+      "license": "by"
+    }
+  },
+  {
+    "id": "3-jordans-red-bag-1",
+    "outfit": "jordans-red-bag",
+    "genre": "Rock",
+    "matched": {
+      "file": "38ad22303e53.m4a",
+      "song": "jamendo:1159861",
+      "title": "o my",
+      "artist": "The Imaginary Suitcase",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "0ef6ad14528b.m4a",
+      "song": "jamendo:1110061",
+      "title": "Going Forward Looking Back",
       "artist": "Podington Bear",
       "license": "by-nc-sa"
     }
   },
   {
-    "id": "2-sage-tank-3",
-    "outfit": "sage-tank",
+    "id": "3-jordans-red-bag-2",
+    "outfit": "jordans-red-bag",
     "genre": "Ambient",
     "matched": {
-      "file": "d490b12573ed.m4a",
-      "song": "jamendo:1366161",
-      "title": "For Her (Instrumental)",
-      "artist": "Alexey Krasnoslobodtsev",
+      "file": "72639ca20d51.m4a",
+      "song": "jamendo:752145",
+      "title": "Some-Soul With Dreams.",
+      "artist": "Human",
       "license": "by-nc-sa"
     },
     "random": {
-      "file": "e41b39810124.m4a",
-      "song": "jamendo:1420562",
-      "title": "In the Old Town",
+      "file": "0a7222ddbcac.m4a",
+      "song": "jamendo:1420492",
+      "title": "Just Let Go",
+      "artist": "Soulful Women",
+      "license": "by-nc"
+    }
+  },
+  {
+    "id": "3-jordans-red-bag-3",
+    "outfit": "jordans-red-bag",
+    "genre": "Electronic",
+    "matched": {
+      "file": "355ec3ccbd7a.m4a",
+      "song": "jamendo:1300412",
+      "title": "Dream",
+      "artist": "Mortok",
+      "license": "by"
+    },
+    "random": {
+      "file": "16c1515c3fcd.m4a",
+      "song": "jamendo:1328505",
+      "title": "Show Me The Way",
+      "artist": "The.madpix.project",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-pink-coat-1",
+    "outfit": "pink-coat",
+    "genre": "Rock",
+    "matched": {
+      "file": "42bbc2ef8d47.m4a",
+      "song": "jamendo:843492",
+      "title": "Come On And Feel",
+      "artist": "In Faded Glory",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "63f0fb62bffb.m4a",
+      "song": "jamendo:1235821",
+      "title": "The Abyss",
+      "artist": "Andy Vidersky",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "3-pink-coat-2",
+    "outfit": "pink-coat",
+    "genre": "Electronic",
+    "matched": {
+      "file": "4c058fa1abc7.m4a",
+      "song": "jamendo:1257004",
+      "title": "CHRISTIAN PENN -8- Dance me up",
+      "artist": "Christian Penn",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "24ede3dbc855.m4a",
+      "song": "jamendo:1303065",
+      "title": "Baby Coming Back To Me",
+      "artist": "HoneyChrome",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "3-pink-coat-3",
+    "outfit": "pink-coat",
+    "genre": "Pop",
+    "matched": {
+      "file": "15cda2fa7d8b.m4a",
+      "song": "jamendo:698138",
+      "title": "Running after Me (Valium Mix)",
+      "artist": "Shanel",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "023db8996444.m4a",
+      "song": "jamendo:1407845",
+      "title": "The Lights (Bonus)",
+      "artist": "Michael Ellis",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-red-track-jacket-1",
+    "outfit": "red-track-jacket",
+    "genre": "Electronic",
+    "matched": {
+      "file": "2e45ec98bdff.m4a",
+      "song": "jamendo:1094476",
+      "title": "Strictly Luxury (Instrumental)",
+      "artist": "Lilly Wolf",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "b5583cc5e921.m4a",
+      "song": "jamendo:1420553",
+      "title": "You I Give",
       "artist": "Kingstone",
       "license": "by-nc"
     }
   },
   {
-    "id": "2-varsity-jacket-1",
+    "id": "3-red-track-jacket-2",
+    "outfit": "red-track-jacket",
+    "genre": "Rock",
+    "matched": {
+      "file": "60918e6a18a1.m4a",
+      "song": "jamendo:1078712",
+      "title": "Where a Star Once Shone",
+      "artist": "Earth and Moon",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "287d41a7744e.m4a",
+      "song": "jamendo:844696",
+      "title": "Widow Maker",
+      "artist": "Sevenless",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-red-track-jacket-3",
+    "outfit": "red-track-jacket",
+    "genre": "Pop",
+    "matched": {
+      "file": "9b808ed9d00e.m4a",
+      "song": "jamendo:662051",
+      "title": "Mumbo Jumbo Heebie Jeebies",
+      "artist": "JoosTVD",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "a247fcc04cb9.m4a",
+      "song": "jamendo:790449",
+      "title": "She melts",
+      "artist": "BOREA",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "3-sage-tank-1",
+    "outfit": "sage-tank",
+    "genre": "Rock",
+    "matched": {
+      "file": "9251f5e90825.m4a",
+      "song": "jamendo:1356876",
+      "title": "You Are",
+      "artist": "The Vow",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "211ee7e02481.m4a",
+      "song": "jamendo:1223149",
+      "title": "Make It Right",
+      "artist": "Mirva",
+      "license": "by"
+    }
+  },
+  {
+    "id": "3-sage-tank-2",
+    "outfit": "sage-tank",
+    "genre": "Ambient",
+    "matched": {
+      "file": "69057ff71121.m4a",
+      "song": "jamendo:792434",
+      "title": "Frequency Funk",
+      "artist": "Indigo78",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "d54f291808bf.m4a",
+      "song": "jamendo:1420528",
+      "title": "You Have Divine",
+      "artist": "Groovy People",
+      "license": "by-nc"
+    }
+  },
+  {
+    "id": "3-sage-tank-3",
+    "outfit": "sage-tank",
+    "genre": "Pop",
+    "matched": {
+      "file": "cf7b329a19fe.m4a",
+      "song": "jamendo:1094521",
+      "title": "Searching New Purity",
+      "artist": "Aufklarung",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "7350302b736b.m4a",
+      "song": "jamendo:1088596",
+      "title": "Fun Logo 2",
+      "artist": "Plastic3",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-varsity-jacket-1",
     "outfit": "varsity-jacket",
     "genre": "Rock",
+    "matched": {
+      "file": "9df2af9f0e90.m4a",
+      "song": "jamendo:1310208",
+      "title": "I Shift My Weight",
+      "artist": "Luno",
+      "license": "by-sa"
+    },
+    "random": {
+      "file": "f01a31cc4bab.m4a",
+      "song": "jamendo:1096138",
+      "title": "All the Little Disadvantages",
+      "artist": "Namidima",
+      "license": "by-sa"
+    }
+  },
+  {
+    "id": "3-varsity-jacket-2",
+    "outfit": "varsity-jacket",
+    "genre": "Pop",
+    "matched": {
+      "file": "79a4d92313c5.m4a",
+      "song": "jamendo:661542",
+      "title": "Practical Joker ",
+      "artist": "JoosTVD",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "58007c1ad02d.m4a",
+      "song": "jamendo:1088597",
+      "title": "Kids Holiday",
+      "artist": "Plastic3",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-varsity-jacket-3",
+    "outfit": "varsity-jacket",
+    "genre": "Hip-hop",
+    "matched": {
+      "file": "dbe0f9c80280.m4a",
+      "song": "jamendo:1064438",
+      "title": "03-Décision",
+      "artist": "Kesakoo",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "aa243a44c332.m4a",
+      "song": "jamendo:802322",
+      "title": "Vitamin Shoppe {feat. Tab}",
+      "artist": "Anitek",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-white-jacket-1",
+    "outfit": "white-jacket",
+    "genre": "Rock",
+    "matched": {
+      "file": "ef6468ad24d1.m4a",
+      "song": "jamendo:1352521",
+      "title": "Feelings",
+      "artist": "Mit-Rich",
+      "license": "by-nc-sa"
+    },
+    "random": {
+      "file": "952d68cd7fc0.m4a",
+      "song": "jamendo:1111992",
+      "title": "Sunspots (Tight)",
+      "artist": "Podington Bear",
+      "license": "by-nc-sa"
+    }
+  },
+  {
+    "id": "3-white-jacket-2",
+    "outfit": "white-jacket",
+    "genre": "Pop",
     "matched": {
       "file": "18905d833525.m4a",
       "song": "jamendo:604697",
@@ -467,105 +543,29 @@
       "license": "by"
     },
     "random": {
-      "file": "880ca0e2626c.m4a",
-      "song": "jamendo:1078433",
-      "title": "Blame It On The Butterflies",
-      "artist": "Michael Ellis",
+      "file": "6dd1f6e48365.m4a",
+      "song": "jamendo:1153922",
+      "title": "Smile for me",
+      "artist": "Esther Garcia",
       "license": "by-nc-sa"
     }
   },
   {
-    "id": "2-varsity-jacket-2",
-    "outfit": "varsity-jacket",
-    "genre": "Electronic",
-    "matched": {
-      "file": "ed7ae0f58dcd.m4a",
-      "song": "jamendo:675874",
-      "title": "zero-project - 02 - Touch of serenity",
-      "artist": "Zero-project",
-      "license": "by"
-    },
-    "random": {
-      "file": "3c8732e46d67.m4a",
-      "song": "jamendo:1133562",
-      "title": "Positive Motivation Loop 2 (30sec)",
-      "artist": "Plastic3",
-      "license": "by-nc-sa"
-    }
-  },
-  {
-    "id": "2-varsity-jacket-3",
-    "outfit": "varsity-jacket",
-    "genre": "Folk",
-    "matched": {
-      "file": "423eff735a4e.m4a",
-      "song": "jamendo:785649",
-      "title": "Alexandra 02 - INSTRUMENTAL VERSION",
-      "artist": "Löhstana David",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "763a8b68de4c.m4a",
-      "song": "jamendo:1186165",
-      "title": "Ballad (Instrumental)",
-      "artist": "Davorman",
-      "license": "by-sa"
-    }
-  },
-  {
-    "id": "2-white-jacket-1",
+    "id": "3-white-jacket-3",
     "outfit": "white-jacket",
-    "genre": "Pop",
+    "genre": "Hip-hop",
     "matched": {
-      "file": "2addad6ea72b.m4a",
-      "song": "jamendo:1388865",
-      "title": "Un jeu INSTRUMENTAL",
-      "artist": "Löhstana David",
+      "file": "1173082e21c2.m4a",
+      "song": "jamendo:1291392",
+      "title": "God Is In The Rain",
+      "artist": "The Grus",
       "license": "by-nc-sa"
     },
     "random": {
-      "file": "09b1bbed0768.m4a",
-      "song": "jamendo:1181205",
-      "title": "L&H",
-      "artist": "Jahzzar",
-      "license": "by-sa"
-    }
-  },
-  {
-    "id": "2-white-jacket-2",
-    "outfit": "white-jacket",
-    "genre": "Folk",
-    "matched": {
-      "file": "5137b925a649.m4a",
-      "song": "jamendo:941345",
-      "title": "My Valentine",
-      "artist": "The Dada Weatherman",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "e236dd21be2c.m4a",
-      "song": "jamendo:1396105",
-      "title": "Good Happy People",
-      "artist": "Livyatan Music Pro",
-      "license": "by-nc"
-    }
-  },
-  {
-    "id": "2-white-jacket-3",
-    "outfit": "white-jacket",
-    "genre": "Rock",
-    "matched": {
-      "file": "b24b4090bcff.m4a",
-      "song": "jamendo:1310245",
-      "title": "Rainy Town",
-      "artist": "Luno",
-      "license": "by-sa"
-    },
-    "random": {
-      "file": "aef4bf989abf.m4a",
-      "song": "jamendo:1324674",
-      "title": "Let It Snow",
-      "artist": "Yusuke Tsutsumi",
+      "file": "b47bfa6497ef.m4a",
+      "song": "jamendo:1179604",
+      "title": "Savior ft. Freedom",
+      "artist": "Steves J. Bryan",
       "license": "by-nc-sa"
     }
   }

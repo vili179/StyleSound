@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,7 +21,7 @@ from typing import Any
 
 import numpy as np
 import psycopg
-from load_songs import read_tags
+from load_songs import read, read_tags
 from PIL import Image
 
 from stylesound import songs
@@ -32,7 +33,7 @@ from stylesound.vision import OnnxGarmentFinder
 
 SEED = 1
 # Starts every pair id. Votes are counted by pair id, so a new edition starts from zero.
-EDITION = 2
+EDITION = 3
 PAIRS_PER_OUTFIT = 3
 CLIP_SECONDS = 15
 # With only a handful of songs to choose from, even the closest one is a poor match.
@@ -41,6 +42,20 @@ PACKAGE = Path("src/stylesound")
 STUDY = PACKAGE / "static/study"
 # "nd" licenses forbid excerpts.
 LICENSES = {"by", "by-sa", "by-nc", "by-nc-sa"}
+# The test is for people around twenty who post their outfits, so it plays what they listen to.
+WANTED = {
+    *("pop", "poprock", "electropop", "synthpop", "indie", "alternative", "disco", "funk"),
+    *("hiphop", "rap", "triphop", "rnb", "soul", "electronic", "electronica", "edm", "dance"),
+    *("house", "deephouse", "club", "chillout", "lounge", "downtempo"),
+}
+UNWANTED = {
+    *("classical", "orchestral", "symphonic", "medieval", "choir", "contemporary", "soundtrack"),
+    *("folk", "popfolk", "country", "celtic", "chanson", "world", "worldfusion", "ethno"),
+    *("oriental", "tribal", "newage", "ambient", "atmospheric", "darkambient", "darkwave"),
+    *("gothic", "jazz", "swing", "blues", "classicrock", "rocknroll", "progressive"),
+    *("easylistening", "instrumentalpop", "improvisation", "minimal", "techno", "trance"),
+}
+SINCE = "2010"
 NOISY = {
     *("metal", "heavymetal", "hard", "hardrock", "punkrock", "grunge"),
     *("industrial", "dubstep", "drumnbass", "experimental"),
@@ -86,12 +101,27 @@ def harshness(source: tuple[Path, str]) -> float:
     return float(power[high].sum() / power.sum())
 
 
-def calm(audio: dict[str, tuple[Path, str]], pool: list[str]) -> list[str]:
-    """Leave out songs tagged with a noisy genre, then the harshest third of the rest."""
+def choose(audio: dict[str, tuple[Path, str]], pool: list[str]) -> list[str]:
+    """Keep recent songs in genres young people listen to, without the noisy ones.
+
+    Noisy means tagged with a noisy genre, or in the harshest third of what is left.
+    """
     tags = read_tags("data/autotagging_genre.tsv")
-    kept = [id_ for id_ in pool if not NOISY.intersection(tags[f"track_{int(id_[8:]):07}"])]
-    kept.sort(key=lambda id_: harshness(audio[id_]))
-    return kept[: len(kept) * 2 // 3]
+    lines = read("data/raw.meta.tsv").splitlines()[1:]
+    released = {row[0]: row[6] for row in (line.split("\t") for line in lines)}
+
+    def fits(id_: str) -> bool:
+        key = f"track_{int(id_.removeprefix('jamendo:')):07}"
+        genres = set(tags[key])
+        wanted = genres & WANTED and not genres & (UNWANTED | NOISY)
+        return bool(wanted) and released[key] >= SINCE
+
+    kept = sorted(filter(fits, pool))
+    with ThreadPoolExecutor() as threads:
+        measured = dict(
+            zip(kept, threads.map(lambda id_: harshness(audio[id_]), kept), strict=True)
+        )
+    return sorted(kept, key=measured.__getitem__)[: len(kept) * 2 // 3]
 
 
 def cut(source: tuple[Path, str], target: Path) -> None:
@@ -131,7 +161,7 @@ def main() -> None:
 
     with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
         catalog = connection.execute("SELECT id, license FROM tracks").fetchall()
-        pool = calm(audio, [id_ for id_, name in catalog if id_ in audio and name in LICENSES])
+        pool = choose(audio, [id_ for id_, name in catalog if id_ in audio and name in LICENSES])
         excluded = {id_ for id_, _ in catalog} - set(pool)
         counts = connection.execute(
             "SELECT genre, count(*) FROM track_genres WHERE NOT track_id = ANY(%s) GROUP BY genre",

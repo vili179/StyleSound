@@ -13,7 +13,7 @@ let heard = new Set();
 let saving = false;
 
 // A new edition of the test gives everyone a new id, so earlier votes stay stored untouched.
-const EDITION = 'voter-2';
+const EDITION = 'voter-3';
 
 function voter() {
   try {
@@ -162,17 +162,4 @@ $('start').addEventListener('click', async () => {
   player.src = SILENCE;
   player.play().catch(() => {});
   await opened.then(next, () => {});
-});
-
-$('share').addEventListener('click', async () => {
-  const url = new URL('.', location.href).href;
-  try {
-    if (navigator.share) await navigator.share({ title: document.title, url });
-    else {
-      await navigator.clipboard.writeText(url);
-      $('share').textContent = 'Link copied';
-    }
-  } catch {
-    // The visitor closed the share sheet.
-  }
 });
