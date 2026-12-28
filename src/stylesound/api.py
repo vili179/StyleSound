@@ -2,6 +2,7 @@
 
 import base64
 import io
+import mimetypes
 import os
 import threading
 import warnings
@@ -370,6 +371,8 @@ def create_app(database_url: str, finder: GarmentFinder, extras: ExtrasFinder) -
             for clip in sorted(clips, key=lambda clip: (clip.artist, clip.title))
         ]
 
+    # The slim container image has no type for .m4a, and iPhones refuse audio without one.
+    mimetypes.add_type("audio/mp4", ".m4a")
     static = Path(__file__).parent / "static"
     app.mount("/", StaticFiles(directory=static, html=True), name="static")
     return app

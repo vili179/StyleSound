@@ -138,6 +138,22 @@ def test_votes_on_retired_outfits_are_dropped(connection: Database) -> None:
     assert not any(r.answered for r in open_ballot(connection, voter, PAIRS))
 
 
+def test_ballots_from_before_the_opening_are_not_counted(
+    connection: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    voter = uuid.uuid4()
+    vote(connection, voter, open_ballot(connection, voter, PAIRS)[0].place, "a")
+    monkeypatch.setattr(study, "OPENS", datetime.now(UTC) + timedelta(hours=1))
+    assert study.turnout(connection, PAIRS) == (0, 0)
+    assert results(connection, PAIRS) is None
+
+
+def test_clips_are_served_as_audio(client: TestClient) -> None:
+    """iPhones refuse a clip sent as application/octet-stream."""
+    clip = next(iter(PAIRS.values())).matched.file
+    assert client.get(f"/study/clips/{clip}").headers["content-type"] == "audio/mp4"
+
+
 def test_checks_of_the_live_site_are_not_counted(connection: Database) -> None:
     for voter in (uuid.UUID(int=1), study.LAST_CHECK_VOTER):
         vote(connection, voter, open_ballot(connection, voter, PAIRS)[0].place, "a")
@@ -180,4 +196,4 @@ def test_the_voting_page_does_not_change_while_votes_are_open() -> None:
     for path in sorted([*pages, package / "study.json"]):
         if path.name != "credits.html":
             digest.update(path.relative_to(package).as_posix().encode() + path.read_bytes())
-    assert digest.hexdigest() == "3024e0b522b4dee5353c6ed5156ef6bcb7bb796a8ee6072820157cf838568a06"
+    assert digest.hexdigest() == "053433bac496cf9251e80fb3c83a14f8a110010d496f360cf3964eb823a35b03"
