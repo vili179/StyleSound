@@ -14,8 +14,11 @@ WORKDIR /app
 COPY --from=build /app/.venv .venv
 COPY models/garments.onnx models/
 COPY scripts/load_songs.py scripts/
-ENV PATH=/app/.venv/bin:$PATH
+# Requests already run side by side in worker processes, so extra threads inside each one
+# only compete for the same cores. See the speed section of docs/evaluation.md.
+ENV PATH=/app/.venv/bin:$PATH MODEL_THREADS=1 OPENBLAS_NUM_THREADS=1 WEB_CONCURRENCY=4
 RUN mkdir data && chown app data
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "--factory", "stylesound.api:from_environment", "--host", "0.0.0.0", "--port", "8000"]
+# The first start fills an empty database; later starts skip that and serve at once.
+CMD ["sh", "-c", "python scripts/load_songs.py --if-empty && exec uvicorn --factory stylesound.api:from_environment --host 0.0.0.0 --port ${PORT:-8000}"]

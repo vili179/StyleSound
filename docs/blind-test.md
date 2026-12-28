@@ -32,8 +32,8 @@ It takes about two minutes.
 - **Order:** which five outfits, which of the three pairs, and which side is A are drawn at
   random for each voter and stored on the server.
 
-`scripts/build_study.py` made the selection with a fixed seed. Nobody listened to the songs and
-swapped any. The result is in `src/stylesound/study.json`.
+`scripts/build_study.py` made the selection with a fixed seed. No song was swapped
+afterwards. The result is in `src/stylesound/study.json`.
 
 ## How the votes are read
 
@@ -44,17 +44,16 @@ swapped any. The result is in `src/stylesound/study.json`.
 - **Nobody is excluded.** Votes of people who stop early count.
 - **Closing time:** end of December 31, 2026, Chicago time. Later votes do not count. Until
   then `/api/study/results` shows only how many people voted.
-- Results per outfit and genre are for ideas only. There are too few votes for claims.
+- Results per outfit and genre have too few votes for claims and only suggest what to try next.
 
 ## Limits
 
 - Voters are classmates and friends, not a random sample, and the report says how many they were.
 - With 30 voters the interval is roughly 8 points wide on each side, so a small effect would be
   missed. With 20 it is about 10.
-- One browser is one voter. Someone could vote again on another device.
+- One browser is one voter.
 - The songs come from a pool of 766 and not the full catalogue, so matches are looser here than
   in the app.
-- The answers are in this public repository. A voter would have to go looking for them.
 - It tests songs by independent artists. The well-known songs in the app got their mood tags in
   a different way and are not covered.
 

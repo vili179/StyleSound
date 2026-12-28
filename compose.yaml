@@ -11,25 +11,17 @@ services:
       interval: 2s
       retries: 30
 
-  # Fills the song tables once, then exits.
-  loader:
-    build: .
-    command: python scripts/load_songs.py
-    environment: &database
-      DATABASE_URL: postgresql://postgres:local@database/stylesound
-    depends_on:
-      database: { condition: service_healthy }
-
   web:
     build: .
-    environment: *database
+    environment:
+      DATABASE_URL: postgresql://postgres:local@database/stylesound
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
-      loader: { condition: service_completed_successfully }
+      database: { condition: service_healthy }
     healthcheck:
       test: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz')"
       interval: 5s
-      start_period: 20s
+      start_period: 90s
 
 volumes:
   songs:
