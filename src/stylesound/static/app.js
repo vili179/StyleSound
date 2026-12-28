@@ -2,16 +2,17 @@ import { $, drawOutfitCard, element, feeling, sentence, sharePicture, stripes } 
 import { save } from './store.js';
 
 const SAMPLES = [
-  'white-blazer',
   'black-puffer',
-  'pink-fur',
-  'blue-suit',
-  'green-blazer',
-  'yellow-tracksuit',
-  'purple-dress',
+  'white-blazer',
   'red-blazer',
   'orange-jacket',
+  'yellow-tracksuit',
+  'green-blazer',
+  'blue-suit',
+  'purple-dress',
+  'pink-fur',
 ];
+const COVER = 'white-blazer';
 const KINDS = { top: 'Top', bottom: 'Bottom', full: 'Full length' };
 
 const state = { outfit: null, known: true, genre: null, genres: {}, seed: 0, soft: false, photo: null, url: null, song: null };
@@ -300,7 +301,7 @@ $('keep').addEventListener('click', async () => {
 try {
   state.genres = await api('api/genres');
   drawGenres();
-  await useSample(SAMPLES[0], $('samples').firstElementChild);
+  await useSample(COVER, $('samples').children[SAMPLES.indexOf(COVER)]);
 } catch (error) {
   showProblem(error);
 }
