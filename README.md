@@ -3,7 +3,7 @@
 Upload an outfit photo. StyleSound finds the clothes, reads their colors and suggests five songs with
 the same mood. Tap one and it goes on the photo like a music sticker, ready to share as a story.
 
-**[Try it](https://stylesound.onrender.com)** (the free server takes about a minute to wake up) or
+**[Try it](https://stylesound.onrender.com)** (the free server sleeps when idle and takes about a minute to wake) or
 [take the two-minute blind test](https://stylesound.onrender.com/study/).
 
 ![An outfit photo with a song on it, the colors StyleSound read, and the songs it suggests](docs/screenshot.png)
@@ -23,12 +23,13 @@ and JavaScript.
 | Do people prefer the songs it picks? | [not measured], votes are open until December 31, 2026 | `python scripts/study_report.py` |
 
 "The right color" means the color inside an outline of the clothes drawn by a person. How each number
-was measured, with intervals and what failed, is in [docs/evaluation.md](docs/evaluation.md).
+was measured, with intervals and what failed, is in [docs/evaluation.md](docs/evaluation.md). The photo tests need
+[the dataset](#train-and-test-the-models) first.
 
 ## How it works
 
-1. **Find the clothes.** GarmentNet, a small segmentation network fine-tuned for this project,
-   labels each pixel as top, bottom, full-length garment or background.
+1. **Find the clothes.** GarmentNet, a MobileNetV3 segmentation network fine-tuned on
+   15,000 photos, labels each pixel as top, bottom, full-length garment or background.
 2. **Read the colors.** K-means in CIELAB groups the clothing pixels into at most six colors.
    Each gets the name people would use, learned from the XKCD color survey.
 3. **Turn colors into a mood.** Published weights
