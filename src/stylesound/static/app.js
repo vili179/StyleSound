@@ -1,6 +1,6 @@
 import { $, drawOutfitCard, element, feeling, sentence, sharePicture, stripes } from './shared.js';
 import { save } from './store.js';
-import { artistsIn, forget, linesIn, put, taste } from './taste.js';
+import { artistsIn, forget, linesIn, plain, put, taste } from './taste.js';
 
 const SAMPLES = [
   'black-puffer',
@@ -213,8 +213,8 @@ async function openTaste() {
 }
 
 function addArtist(list) {
-  const typed = $('artist').value.trim().toLowerCase();
-  const name = known.find((artist) => artist.toLowerCase() === typed);
+  const typed = plain($('artist').value);
+  const name = known.find((artist) => plain(artist) === typed);
   if (!name) {
     drawTaste(typed ? "I don't have that artist yet." : '');
     return;
@@ -333,7 +333,10 @@ async function openCard() {
 
 async function useSample(name, button) {
   press($('samples'), button);
-  await analyze(await (await fetch(`samples/${name}.jpg`)).blob());
+  const ticket = ++latest;
+  const photo = await (await fetch(`samples/${name}.jpg`)).blob();
+  // On a slow connection another photo may have been chosen in the meantime.
+  if (ticket === latest) await analyze(photo);
 }
 
 for (const name of SAMPLES) {
@@ -407,7 +410,7 @@ try {
   drawGenres();
   drawTaste();
   $('vibe').replaceChildren(...options(state.genres.vibes));
-  await useSample(COVER, $('samples').children[SAMPLES.indexOf(COVER)]);
+  if (latest === 0) await useSample(COVER, $('samples').children[SAMPLES.indexOf(COVER)]);
 } catch (error) {
   showProblem(error);
 }

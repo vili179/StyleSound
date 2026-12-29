@@ -118,7 +118,7 @@ def describe(mood: Mood, count: int = 2) -> list[str]:
     return sorted(TAG_MOODS, key=lambda tag: math.dist(TAG_MOODS[tag], mood))[:count]
 
 
-# On this plane, neighbouring tags such as "sad" and "melancholic" are about 0.2 apart.
+# On this plane, neighboring tags such as "sad" and "melancholic" are about 0.2 apart.
 _SAME = 0.3
 
 

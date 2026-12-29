@@ -2,7 +2,8 @@
 
     DATABASE_URL=... uv run --group train python -m ml.benchmark
 
-Run it on an idle machine. Numbers from different machines cannot be compared.
+Needs the output of ml.train and ml.quantize. Run it on an idle machine.
+Numbers from different machines cannot be compared.
 """
 
 import http.client

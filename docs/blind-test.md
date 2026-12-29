@@ -36,8 +36,9 @@ It takes about two minutes.
   4. of the rest, not in the third with the largest share of sound energy above 2 kHz in the clip,
      where distortion and cymbals sit.
 - **Pairs:** three per outfit, each in a different genre drawn at random from the genres with at
-  least 40 songs: rock and indie, pop, electronic, hip-hop, and chill. The matched song is what the app's own search returns. The other is a random
-  song of the same genre by a different artist. No song appears twice.
+  least 40 songs: rock and indie, pop, electronic, hip-hop, and chill. The matched song is what the
+  app's own search returns. The other is a random song of the same genre by a different artist. No
+  song appears twice.
 - **Clips:** every clip starts a third of the way into the song and is set to the same loudness.
 - **Order:** which five outfits, which of the three pairs, and which side is A are drawn at
   random for each voter and stored on the server.
@@ -51,7 +52,8 @@ by hand afterwards. The result is in `src/stylesound/study.json`.
   from resampling voters (`results` in `src/stylesound/study.py`).
 - **Claim:** "people preferred the matched songs" only if the whole interval is above 50%.
   Otherwise the result is reported as no measurable difference.
-- **Nobody is excluded.** Votes of people who stop early count. Our own checks of the live site
+- **No voter is left out.** Votes of people who stop early count. The owner's own tests from before the
+  link went out do not (see the end of this page). Checks of the live site
   use reserved voter ids (`LAST_CHECK_VOTER`) that a browser never draws, and are not counted.
 - **Closing time:** end of December 31, 2026, Chicago time. Later votes do not count. Until
   then `/api/study/results` shows only how many people voted.

@@ -240,7 +240,7 @@ def test(precision: float = 0.9) -> None:
     dev_truth = dev_labels[:, room : room + SIDE, room : room + SIDE]
     for k, name in enumerate(ACCESSORIES, start=1):
         threshold = lowest_threshold(dev_sure[:, k], (dev_truth == k).any((1, 2)), precision)
-        # A confident spot with no pixel labelled as this class has no color to report.
+        # A confident spot with no pixel labeled as this class has no color to report.
         said = (sure[:, k] >= threshold) & (predicted == k).any((1, 2))
         real = (truth == k).any((1, 2))
         same = 0

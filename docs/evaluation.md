@@ -23,8 +23,9 @@ tests finding the clothes, not naming colors, which has its own section below.
 | Whole photo, as in the first prototype | 256, 26.8% | 24.0 to 29.6% | 0.137 | 957 |
 
 **Reading.** Finding the clothes matters: the whole photo gives the right color in about one
-photo of four. The fine-tuned and pretrained models are tied. The IoU difference is -0.009 with an
-interval of -0.019 to 0.002, and each names some colors right that the other misses (66 and 47).
+photo of four. Between the fine-tuned and the pretrained model there is no clear winner. The IoU
+difference is -0.009 with an interval of -0.019 to 0.002, and each names some colors right that the
+other misses (66 and 47).
 
 The fine-tuned model is used because it also tells top, bottom and full-length garments apart.
 That is the harder part: IoU is 0.644 for tops, 0.585 for bottoms and 0.665 for full-length
@@ -38,8 +39,8 @@ is [not measured].
 Two different things put the surroundings into the outfit's color.
 
 **The outline.** The model sometimes takes a shadow on the wall for clothing. Colors now come only
-from pixels it is at least 70% sure of. Before that 4.8% of the pixels used lay outside
-everything the person wears, now 3.6%. Photos with more than 10% fell from 110 to 74 of 957.
+from pixels it is at least 70% sure of. Before that, 4.8% of the pixels used lay outside
+everything the person wears. Now it is 3.6%. Photos with more than 10% fell from 110 to 74 of 957.
 
 **The light.** A lamp or a sunset turns a white jacket cream. `src/stylesound/light.py` estimates
 the color of the light from the brightest surfaces and removes the part above a tolerated amount.
@@ -86,6 +87,9 @@ baseline for a false reason. GarmentNet now does its own scaling inside the mode
 188 color terms from the XKCD survey were held out. The names agree on 176 (93.6%). Fixed
 hue ranges written by hand agree on 157 (83.5%).
 
+Very dark colors are the weak spot: midnight blue is called black. The screenshot in the README shows
+it, where a navy top came out black.
+
 ## Speed
 
 One Intel Xeon at 2.30 GHz, 4 cores, no GPU. Clients and server share the machine.
@@ -108,8 +112,8 @@ is not used.
 | With the light correction, 4 processes (current) | `77ca3a9` | **36.7** | 219 ms | 290 ms |
 
 The four versions ran in turn on the same machine, three times, with no failed request. Each number
-is the middle one of three. The current version ranged from 35.2 to 38.6. A run
-ten minutes earlier gave 44.7 (`speed.json`), so speeds are only compared within one session.
+is the middle one of three. The current version ranged from 35.2 to 38.6. A run ten minutes earlier
+gave 44.7 (`speed.json`), so speeds are only compared within one session.
 
 Profiling the first version showed that the model was not the bottleneck. Grouping colors took
 about 78 of 108 ms. Rewriting the k-means distance step as one matrix product fixed that.
@@ -142,7 +146,7 @@ in five, so it only offers softer songs as an option and never switches by itsel
 shown but do not change the mood. Glasses with clear lenses are left out, because the color read
 there is the skin behind them.
 
-The first rule counted labelled pixels. It found 31% of hats and 13% of bags. Going by the model's
+The first rule counted labeled pixels. It found 31% of hats and 13% of bags. Going by the model's
 ten most confident pixels raised that to 61% and 31%. The second rule was picked on the 1,500
 photos, but the test photos had been scored once before with the first rule.
 

@@ -35,7 +35,8 @@ export function put(list, artist) {
   keep();
 }
 
-const plain = (text) =>
+/** Without accents, case and punctuation, so "beyonce" is Beyoncé. */
+export const plain = (text) =>
   text
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')

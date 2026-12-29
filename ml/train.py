@@ -2,8 +2,8 @@
 
     uv run --group train python -m ml.train [--epochs 12]
 
-Needs the arrays from ml.prepare. 300 of the prepared photos are held out to watch
-for overfitting; the evaluation photos in ml.evaluate are never read here.
+Needs the arrays from ml.prepare. 300 of the prepared photos are held out to pick
+the best epoch; the evaluation photos in ml.evaluate are never read here.
 """
 
 import argparse
