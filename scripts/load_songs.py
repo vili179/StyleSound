@@ -68,7 +68,7 @@ def independent() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
         tags = moods.get(key, [])
         placed = tags_mood(tags)
         genre_names = families(genres.get(key, []))
-        # Skip songs without a license: we can't link to them legally.
+        # Skip songs without a license: we can't tell if people may play them.
         if placed is None or not genre_names or SKIP.intersection(tags) or track not in licenses:
             continue
         placed_tags = [tag for tag in tags if tag in TAG_MOODS]
