@@ -21,7 +21,7 @@ class MediaPipeClothesFinder:
     def find(self, image: Image.Image) -> Mask:
         _, height, width, _ = self._input["shape"]
         small = image.resize((int(width), int(height)), Image.Resampling.BILINEAR)
-        # The model expects -1..1. Feeding it 0..1 raises no error; it only finds clothes worse.
+        # The model expects -1..1. With 0..1 there is no error, just worse masks.
         tensor = np.asarray(small, dtype=np.float32)[None] / 127.5 - 1
         self._interpreter.set_tensor(self._input["index"], tensor)
         self._interpreter.invoke()

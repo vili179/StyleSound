@@ -37,7 +37,7 @@ START = Path("data/train/best.pt")
 MODEL = Path("models/extras.onnx")
 RESULTS = Path("docs/results/extras.json")
 SIDE = 256
-# About 0.06% of the photo: glasses are hardly larger.
+# About 0.06% of the photo. A pair of glasses is barely larger.
 SUREST_PIXELS = 10
 
 # Small things last: they lie on top of the large ones.

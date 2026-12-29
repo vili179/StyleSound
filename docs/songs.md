@@ -22,7 +22,7 @@ checked against its own documents on December 27, 2026.
 
 `src/stylesound/known_songs.json` holds 355 songs from 1959 to 2025: mostly English, plus K-pop,
 Mandopop, Cantopop, J-pop, Latin and instrumentals. The list, the mood tags and the vibes were
-written by an AI assistant from general knowledge of the songs, with recent entries taken from the
+generated with a language model, with recent entries taken from the
 Billboard year-end charts of 2025 and 2026. No listener has rated the tags.
 
 Every video id was looked up through YouTube's own oEmbed service, which confirmed the title and

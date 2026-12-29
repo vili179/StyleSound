@@ -67,7 +67,7 @@ class GarmentNet(nn.Module):
         self.lateral = nn.ModuleList(nn.Conv2d(c, width, 1) for c in channels)
         self.smooth = nn.ModuleList(_smooth(width) for _ in channels[:-1])
         self.head = nn.Conv2d(width, classes, 1)
-        # Part of the model, so no caller can feed it the wrong scale without noticing.
+        # Part of the model, so callers can't get the scale wrong.
         self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1) * 255)
         self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1) * 255)
 

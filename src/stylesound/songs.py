@@ -60,7 +60,7 @@ def create_schema(connection: Connection[Any]) -> None:
 # Songs for the chosen vibe come before all others. The rest fill the list when they run out.
 #
 # A song by an artist the person asked for counts as 0.4 closer, and one in a genre of those
-# artists as 0.2 closer. So taste decides between songs that fit, and the outfit still matters.
+# artists as 0.2 closer. That is small enough for the outfit to still matter.
 # Up to three asked-for songs per genre may enter the first round.
 _MATCH = """
 WITH liked_genres AS (
