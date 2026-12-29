@@ -39,7 +39,8 @@ const checks = {
     await (await listed).finished();
     await page.waitForSelector('#known option', { state: 'attached' });
     await page.fill('#artist', 'beyonce');
-    await page.press('#artist', 'Enter');
+    // Not Enter: WebKit can spend it on closing the list of suggestions.
+    await page.click('#add [value=more]');
     assert.match(await page.textContent('#lists'), /Beyoncé/);
   },
 };
