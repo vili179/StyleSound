@@ -3,8 +3,8 @@
 Upload an outfit photo. StyleSound finds the clothes, reads their colors and suggests five songs with
 the same mood. Tap one and it goes on the photo like a music sticker, ready to share as a story.
 
-**[Try it](https://stylesound.onrender.com)** (the free server sleeps when idle and takes about a minute to wake) or
-[take the two-minute blind test](https://stylesound.onrender.com/study/).
+**[Try it](https://stylesound.onrender.com)** (the free server sleeps when idle and
+takes about a minute to wake) or [take the two-minute blind test](https://stylesound.onrender.com/study/).
 
 ![An outfit photo with a song on it, the colors StyleSound read, and the songs it suggests](docs/screenshot.png)
 
@@ -23,8 +23,8 @@ and JavaScript.
 | Do people prefer the songs it picks? | [not measured], votes are open until December 31, 2026 | `python scripts/study_report.py` |
 
 "The right color" means the color inside an outline of the clothes drawn by a person. How each number
-was measured, with intervals and what failed, is in [docs/evaluation.md](docs/evaluation.md). The photo tests need
-[the dataset](#train-and-test-the-models) first.
+was measured, with intervals and what failed, is in [docs/evaluation.md](docs/evaluation.md). The photo tests
+need [the dataset](#train-and-test-the-models) first.
 
 ## How it works
 
@@ -131,9 +131,9 @@ options". Whether the new layouts are easier is [not measured].
 
 ## History
 
-StyleSound began at a hackathon in Fall 2025 with a team of four students, which I led, and went on to
-a datathon in Spring 2026. The team's prototype counted the most common color in the whole photo
-and looked it up in a hand-written table. The team also planned the history page, the monthly
+StyleSound began at a hackathon in Fall 2025, where I led a team of four students. We took it on to a
+datathon in Spring 2026, with me as project manager. The team's prototype counted the most common
+color in the whole photo and looked it up in a hand-written table. The team also planned the history page, the monthly
 recap and song suggestions by accessory and material.
 
 This repository is my rewrite from December 2026 and shares no code with the prototype. Most of
