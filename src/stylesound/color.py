@@ -61,7 +61,7 @@ _REFERENCES: list[tuple[ColorName, str]] = [
 ]
 _REFERENCE_LAB = np.stack([hex_to_lab(value) for _, value in _REFERENCES])
 
-_NEIGHBOURS = 5
+_NEIGHBORS = 5
 _NEUTRAL_CHROMA = 9
 _BLACK_LIGHTNESS = 24
 _WHITE_LIGHTNESS = 84
@@ -84,7 +84,7 @@ def name_color(lab: FloatArray) -> ColorName:
         return "white" if lightness > _WHITE_LIGHTNESS else "gray"
     distances = np.linalg.norm(_REFERENCE_LAB - lab, axis=1)
     votes: dict[ColorName, float] = {}
-    for i in np.argsort(distances, kind="stable")[:_NEIGHBOURS]:
+    for i in np.argsort(distances, kind="stable")[:_NEIGHBORS]:
         name = _REFERENCES[i][0]
         votes[name] = votes.get(name, 0.0) + 1 / (float(distances[i]) + 1)
     return max(votes, key=lambda name: votes[name])

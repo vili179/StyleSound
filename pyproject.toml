@@ -1,7 +1,7 @@
 [project]
 name = "stylesound"
 version = "0.1.0"
-description = "Finds the clothes in a photo and suggests songs whose mood matches their colours."
+description = "Finds the clothes in a photo and suggests songs whose mood matches their colors."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",

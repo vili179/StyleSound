@@ -1,28 +1,29 @@
 # StyleSound
 
-**[Try it](https://stylesound.onrender.com)** or [take the two-minute blind test](https://stylesound.onrender.com/study/).
+Upload an outfit photo. StyleSound finds the clothes, reads their colors and suggests five songs with
+the same mood. Tap one and it goes on the photo like a music sticker, ready to share as a story.
 
-For when you have a good outfit photo and no idea which song to put on it. Upload the photo and
-StyleSound finds the clothes, reads their colors and suggests five songs with the same mood.
+**[Try it](https://stylesound.onrender.com)** (the free server takes about a minute to wake up) or
+[take the two-minute blind test](https://stylesound.onrender.com/study/).
 
-![A white blazer over a navy top, its colors, and the songs StyleSound picked](docs/screenshot.png)
+![An outfit photo with a song on it, the colors StyleSound read, and the songs it suggests](docs/screenshot.png)
 
-Tap a song and it goes on the photo like an Instagram music sticker, ready to share as a story. It
-also reads the colors of hats, bags and shoes, offers softer songs when you wear a knit, and keeps
-past outfits in your own browser. You can pick a vibe such as "Cold day", ask for more of an artist or
-block one.
+Built with Python, FastAPI, PostgreSQL, PyTorch, ONNX Runtime and Docker. The page is plain HTML, CSS
+and JavaScript.
 
-| Measured | Result | Run it again |
+## Results
+
+| Question | Result | Run it again |
 | --- | --- | --- |
-| Main color right, on 957 unseen photos | 89.7%, against 26.8% when reading the whole photo | `python -m ml.evaluate` |
-| Fine-tuned model against a pretrained one | Tied on finding clothes; it also separates top and bottom | `python -m ml.evaluate` |
-| Photo requests per second on a 4-core CPU | 36.7, up from 10.7 in the first version, with an accessory model and light correction added since | `python -m ml.benchmark` |
-| Hats reported correctly, on 3,000 unseen photos | 87% of reports right, 61% of hats found | `python -m ml.extras test` |
-| Main color still right when the same photos are tinted yellow | 78.0%, up from 60.4% before the light correction | `python -m ml.light` |
-| Do people prefer the matched songs? | [not measured], votes are open until December 31, 2026 | `python scripts/study_report.py` |
+| Does it read the right main color? | On 89.7% of 957 unseen photos, against 26.8% without finding the clothes first | `python -m ml.evaluate` |
+| How good is the fine-tuned model? | IoU 0.834 on finding clothes. Google's pretrained model gets 0.843 but can't tell a top from a bottom | `python -m ml.evaluate` |
+| Does it hold up under yellow light? | Right on 78.0% of the same photos tinted yellow, up from 60.4% before the light correction | `python -m ml.light` |
+| How fast is the model? | 10.4 ms on one CPU thread, down from 27.4 ms in PyTorch | `python -m ml.benchmark` |
+| How many photos can it handle? | 36.7 requests per second on 4 CPU cores, up from 10.7 in the first version | `python -m ml.benchmark` |
+| Do people prefer the songs it picks? | [not measured], votes are open until December 31, 2026 | `python scripts/study_report.py` |
 
-The photo tests need the dataset first: see [Train and test the models](#train-and-test-the-models).
-Methods are in [docs/evaluation.md](docs/evaluation.md).
+"The right color" means the color inside an outline of the clothes drawn by a person. How each number
+was measured, with intervals and what failed, is in [docs/evaluation.md](docs/evaluation.md).
 
 ## How it works
 
@@ -36,8 +37,10 @@ Methods are in [docs/evaluation.md](docs/evaluation.md).
 4. **Pick songs.** PostgreSQL ranks 355 well-known and 10,292 independent songs by how close their
    mood tags are to those two numbers, within the genre you choose.
 
-The API is Python and FastAPI. The model runs on ONNX Runtime, on a CPU. Photos are processed in
-memory and never stored on the server. The page is plain HTML, CSS and JavaScript.
+A second small model reads the colors of hats, glasses, bags and shoes, and offers softer songs when it
+sees a knit. You can also pick a vibe such as "Cold day", ask for more of an artist, or block one.
+
+Everything runs on a CPU. Photos are processed in memory and never stored on the server.
 
 ## Run it
 
@@ -65,10 +68,10 @@ Without `TEST_DATABASE_URL`, the tests that need PostgreSQL are skipped.
 only knows "clothes". This one separates top, bottom and full-length garments. The cost is a
 training pipeline to maintain.
 
-**Serve with ONNX Runtime.** The service needs no PyTorch, and one session safely handles requests
-from several threads.
+**Serve with ONNX Runtime.** It is 2.6 times as fast as PyTorch here, and the service needs no PyTorch.
+An 8-bit version of the model was slower on this CPU and less accurate, so it is not used.
 
-**Rank songs in SQL, without a vector index.** A mood is two numbers and there are about 10,500 songs,
+**Rank songs in SQL, without a vector index.** A mood is two numbers and there are about 10,600 songs,
 so PostgreSQL compares them all. pgvector would add an extension and approximate results for a search
 that is already small.
 
@@ -81,8 +84,9 @@ every photo got slow, sad songs. The mood is now relative to 200 typical outfits
 **Keep history on the device.** Saved outfits are photos of people. They live in the browser's
 IndexedDB, so there is no account and no server copy to leak.
 
-**Fix the blind test before the first vote.** The songs, the closing time and the way votes are
-counted were written down first. The result stays hidden until voting closes.
+**Write the blind test's rules before the first counted vote.** The songs, the closing time and the way
+votes are counted were fixed first, and the result stays hidden until voting closes.
+[docs/blind-test.md](docs/blind-test.md) lists every change made since.
 
 ## Train and test the models
 
@@ -101,35 +105,38 @@ uv run python -m ml.evaluate instances_attributes_val2020.json test --split test
 
 ## What went wrong
 
-**Clear glasses came out pink.** One of the example photos shows wire-frame glasses, and the page said
-"Glasses: pink". The model had found them correctly. The color came from the skin behind the lenses.
-The accuracy table could not show this, because it counted whether glasses were found and scored
-their color separately, at 82%. Light-colored glasses are now left out, and
-`test_clear_glasses_get_no_color` runs both real models on that photo.
+**Clear glasses came out pink.** The model had found the wire-frame glasses in an example photo, but the
+color it reported came from the skin behind the lenses. The accuracy table could not show this,
+because it counted whether glasses were found and scored their color separately. Light-colored
+glasses are now left out, and `test_clear_glasses_get_no_color` runs both real models on that photo.
 
-**The blind test was silent on phones.** It worked on every computer I had tried. The production image
-did not know the file type of `.m4a`, so the clips went out without one and phones would not play
-them. A tester's message found it in minutes. `test_clips_are_served_as_audio` now covers it.
+**The blind test was silent on phones.** It worked on my computer. I opened it on a phone just as the
+link went out to friends, and heard nothing. The production image did not know the file type of
+`.m4a`, so the clips went out without one. `test_clips_are_served_as_audio` now covers it.
 
-## What testers changed
+**The background leaked into the outfit.** Warm light turned white clothes cream and shadows
+on a wall counted as fabric. Colors are now corrected for the light and read only where the model is
+sure. [What that fixed, and what it made worse](docs/evaluation.md#keeping-the-background-out-of-the-outfit).
+
+## What voters changed
 
 | What they said | What changed |
 | --- | --- |
-| The background's color ends up in the outfit | [Light correction, and only confident pixels count](docs/evaluation.md) |
-| "4 buttons for 2 choices" on the voting page | Two song cards. The one that is playing offers "Pick this one" |
-| Same problem on the main page, found while checking for it | One choice in view; genre, indie songs and artists sit under "More options" |
+| "I can't pick A or B, I can only replay the songs" (translated) | The buttons were locked until both songs had played, and nothing said so. A tap now says which song to hear first |
+| "4 buttons for 2 choices" | One card per song. The one that is playing offers "Pick this one" |
 
-Whether the new layouts are easier has not been measured.
+The main page had too many controls as well, so genre, indie songs and artists moved under "More
+options". Whether the new layouts are easier is [not measured].
 
 ## History
 
-The idea and the first prototype were the work of a team of four students, with Vili as project
-manager. The prototype counted the most common color in the whole photo and looked it up in a
-hand-written table. The team also planned the history page, the monthly recap and song suggestions
-by accessory and material.
+StyleSound began at a hackathon in Fall 2025 with a team of four students, led by Vili, and went on to
+a datathon in Spring 2026. The team's prototype counted the most common color in the whole photo
+and looked it up in a hand-written table. The team also planned the history page, the monthly
+recap and song suggestions by accessory and material.
 
-This repository is a rewrite from December 2026 and shares no code with the prototype. Most of the
-code was written with an AI assistant.
+This repository is Vili's rewrite from December 2026 and shares no code with the prototype. Most of
+the code was written with an AI assistant.
 
 ## Licenses
 
