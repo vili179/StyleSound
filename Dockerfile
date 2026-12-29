@@ -20,11 +20,11 @@ ENV PATH=/app/.venv/bin:$PATH MODEL_THREADS=1 OPENBLAS_NUM_THREADS=1 WEB_CONCURR
 RUN mkdir data && chown app data
 USER app
 EXPOSE 8000
-# The first start fills an empty database; later starts skip that and serve at once.
+# The first start fills an empty DB; later starts skip that.
 CMD ["sh", "-c", "python scripts/load_songs.py --if-empty && exec uvicorn --factory stylesound.api:from_environment --host 0.0.0.0 --port ${PORT:-8000}"]
 
 # The public demo: the same app with its database inside, because free hosted databases expire.
-# The songs are loaded while the image is built. Nothing a visitor does has to survive a restart.
+# Songs are loaded at build time. No visitor data needs to survive a restart.
 FROM web AS demo
 USER root
 RUN apt-get update \

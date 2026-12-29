@@ -68,7 +68,7 @@ def independent() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
         tags = moods.get(key, [])
         placed = tags_mood(tags)
         genre_names = families(genres.get(key, []))
-        # A song nobody may legally play from the link is no use, so the license is required.
+        # Skip songs without a license: we can't link to them legally.
         if placed is None or not genre_names or SKIP.intersection(tags) or track not in licenses:
             continue
         placed_tags = [tag for tag in tags if tag in TAG_MOODS]
@@ -104,7 +104,7 @@ def well_known() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
 
 
 def main() -> None:
-    # One transaction: readers see the old songs or the new ones, never an empty table.
+    # One transaction, so readers never see an empty table.
     with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
         # Two containers starting together must not both fill the tables.
         connection.execute("SELECT pg_advisory_xact_lock(1)")

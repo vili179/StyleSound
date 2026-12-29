@@ -60,7 +60,7 @@ function elsewhere({ title, artist }) {
   );
 }
 
-/** Put the song on the photo, the way it would sit on a story. */
+/** Show the song as a sticker on the photo. */
 function stick(song) {
   state.song = song;
   $('sticker').querySelector('i').style.background = stripes(state.outfit.palette);
@@ -69,7 +69,7 @@ function stick(song) {
   $('sticker').hidden = $('story').hidden = false;
 }
 
-/** One tap for "not this artist", where the thought comes up. */
+/** "Never play this artist" buttons, one per credited artist. */
 function block({ artist, artists }) {
   const buttons = (artists.length ? artists : [artist]).map((name) => {
     const textContent = `Never play ${name}`;
@@ -145,7 +145,7 @@ function songRow(song) {
   return row;
 }
 
-/** Halfway to the calmest music there is. */
+/** Move arousal halfway to -1, the calmest. */
 const softer = (arousal) => (arousal - 1) / 2;
 
 async function loadSongs() {
