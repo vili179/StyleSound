@@ -27,6 +27,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff format --check .
       - run: uv run ruff check .
+      # The training code needs PyTorch to be checked, a download of several GB.
+      - run: uv run mypy src scripts
       - run: uv run pytest
 
   image:
@@ -55,6 +57,8 @@ jobs:
       - run: npm install --no-save playwright && npx playwright install --with-deps webkit chromium
       - run: ENGINE=webkit node tests/browser/voting.cjs
       - run: ENGINE=chromium node tests/browser/voting.cjs
+      - run: ENGINE=webkit node tests/browser/main_page.cjs
+      - run: ENGINE=chromium node tests/browser/main_page.cjs
 
   demo:
     runs-on: ubuntu-latest

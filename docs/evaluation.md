@@ -23,9 +23,9 @@ tests finding the clothes, not naming colors, which has its own section below.
 | Whole photo, as in the first prototype | 256, 26.8% | 24.0 to 29.6% | 0.137 | 957 |
 
 **Reading.** Finding the clothes matters: the whole photo gives the right color in about one
-photo of four. Between the fine-tuned and the pretrained
-model there is no clear winner. The IoU difference is -0.009 with an
-interval of -0.019 to 0.002, and each names some colors right that the other misses (66 and 47).
+photo of four. Between the fine-tuned and the pretrained model there is no clear winner. The IoU
+difference is -0.009 with an interval of -0.019 to 0.002, and each names some colors right that the
+other misses (66 and 47).
 
 The fine-tuned model is used because it also tells top, bottom and full-length garments apart.
 That is the harder part: IoU is 0.644 for tops, 0.585 for bottoms and 0.665 for full-length
@@ -39,8 +39,8 @@ is [not measured].
 Two different things put the surroundings into the outfit's color.
 
 **The outline.** The model sometimes takes a shadow on the wall for clothing. Colors now come only
-from pixels it is at least 70% sure of. Before that 4.8% of the pixels used lay outside
-everything the person wears, now 3.6%. Photos with more than 10% fell from 110 to 74 of 957.
+from pixels it is at least 70% sure of. Before that, 4.8% of the pixels used lay outside
+everything the person wears. Now it is 3.6%. Photos with more than 10% fell from 110 to 74 of 957.
 
 **The light.** A lamp or a sunset turns a white jacket cream. `src/stylesound/light.py` estimates
 the color of the light from the brightest surfaces and removes the part above a tolerated amount.

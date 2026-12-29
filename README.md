@@ -131,12 +131,12 @@ options". Whether the new layouts are easier is [not measured].
 
 ## History
 
-StyleSound began at a hackathon in Fall 2025 with a team of four students, led by Vili, and went on to
+StyleSound began at a hackathon in Fall 2025 with a team of four students, which I led, and went on to
 a datathon in Spring 2026. The team's prototype counted the most common color in the whole photo
 and looked it up in a hand-written table. The team also planned the history page, the monthly
 recap and song suggestions by accessory and material.
 
-This repository is Vili's rewrite from December 2026 and shares no code with the prototype. Most of
+This repository is my rewrite from December 2026 and shares no code with the prototype. Most of
 the code was written with an AI assistant.
 
 ## Licenses
