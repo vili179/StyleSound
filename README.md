@@ -136,8 +136,7 @@ datathon in Spring 2026, with me as project manager. The team's prototype counte
 color in the whole photo and looked it up in a hand-written table. The team also planned the history page, the monthly
 recap and song suggestions by accessory and material.
 
-This repository is my rewrite from December 2026 and shares no code with the prototype. Most of
-the code was written with an AI assistant.
+This repository is my rewrite from December 2026 and shares no code with the prototype.
 
 ## Licenses
 
