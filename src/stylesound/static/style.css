@@ -235,12 +235,13 @@ button:disabled {
 dl {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
-  margin: 12px 0 2px;
+  gap: 2px 18px;
+  margin: 8px 0 0;
+  font-size: 15px;
 }
 dl div {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 dt {
@@ -248,13 +249,13 @@ dt {
 }
 dd {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   margin: 0;
 }
 dd i {
-  width: 28px;
-  height: 18px;
+  width: 20px;
+  height: 14px;
 }
 .tabs {
   display: flex;
@@ -467,6 +468,15 @@ canvas {
 }
 .mine header {
   padding: 20px 0 32px;
+}
+.about {
+  max-width: 640px;
+}
+.about h2 {
+  margin: 32px 0 8px;
+}
+.about p {
+  margin: 0 0 10px;
 }
 .mine section {
   margin-bottom: 56px;
