@@ -133,9 +133,12 @@ a {
   padding: 8px clamp(16px, 3vw, 44px) 40px;
 }
 .lead {
-  max-width: 34ch;
   margin: 0 0 16px;
   font-size: 18px;
+}
+/* One line where it fits, otherwise a break between the sentences. */
+.lead span {
+  display: inline-block;
 }
 .pick {
   display: flex;
