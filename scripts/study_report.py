@@ -1,19 +1,19 @@
-"""Print the blind test result as JSON. See docs/blind-test.md for how to read it.
+"""Work the blind test result out again from the saved ballots. No database needed.
 
-DATABASE_URL=... uv run python scripts/study_report.py
+uv run python scripts/study_report.py
 """
 
-import os
-
-import psycopg
-
-from stylesound.study import load_pairs, results
+from stylesound.study import interval, saved_result
 
 
 def main() -> None:
-    with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
-        found = results(connection, load_pairs())
-    print(found.model_dump_json(indent=2) if found else "No votes yet")
+    found = saved_result()
+    assert found is not None
+    votes = [list(ballot.values()) for ballot in found.ballots]
+    matched, total = sum(map(sum, votes)), sum(map(len, votes))
+    low, high = interval(votes)
+    print(f"{len(votes)} people chose the matched song in {matched} of {total} rounds")
+    print(f"{matched / total:.1%}, 95% interval {low:.1%} to {high:.1%}")
 
 
 if __name__ == "__main__":
