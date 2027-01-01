@@ -144,6 +144,12 @@ class Results(BaseModel):
     """Per voter, in random order: pair id, and whether the matched song was chosen."""
 
 
+def saved_result() -> Results | None:
+    """Return the final result that scripts/save_study.py stored, once there is one."""
+    file = resources.files(__package__).joinpath("study_result.json")
+    return Results.model_validate_json(file.read_text(encoding="utf-8")) if file.is_file() else None
+
+
 def turnout(connection: Connection[Any], pairs: Mapping[str, Pair]) -> tuple[int, int]:
     """Return how many people voted and how many votes there are, without the result."""
     row = connection.execute(
