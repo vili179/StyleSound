@@ -3,8 +3,8 @@
 Upload an outfit photo. StyleSound finds the clothes, reads their colors and suggests five songs with
 the same mood. Tap one and it goes on the photo like a music sticker, ready to share as a story.
 
-**[Try it](https://stylesound.onrender.com)** (the free server sleeps when idle and
-takes about a minute to wake) or [take the two-minute blind test](https://stylesound.onrender.com/study/).
+**[Try it](https://stylesound.onrender.com)** (the free server sleeps when idle and takes
+about a minute to wake)
 
 ![An outfit photo with a song on it, the colors StyleSound read, and the songs it suggests](docs/screenshot.png)
 
@@ -20,11 +20,14 @@ and JavaScript.
 | Does it hold up under yellow light? | Right on 78.0% of the same photos tinted yellow, up from 60.4% before the light correction | `python -m ml.light` |
 | How fast is the model? | 10.4 ms on one CPU thread, down from 27.4 ms in PyTorch | `python -m ml.benchmark` |
 | How many photos can it handle? | 36.7 requests per second on 4 CPU cores, up from 10.7 in the first version | `python -m ml.benchmark` |
-| Do people prefer the songs it picks? | [not measured], votes are open until December 31, 2026 | `python scripts/study_report.py` |
+| Do people prefer the songs it picks? | No measurable preference. 24 people picked the matched song over a random one in 58 of 115 rounds, 50.4% (95% interval 41.5 to 59.3%) | `python scripts/study_report.py` |
 
 "The right color" means the color inside an outline of the clothes drawn by a person. How each number
 was measured, with intervals and what failed, is in [docs/evaluation.md](docs/evaluation.md). The photo tests
 need [the dataset](#train-and-test-the-models) first.
+
+The last row is the one that matters most, and it says the color matching is unproven: a random song of
+the same genre did as well. [What the blind test shows and what it can't](docs/blind-test.md#result).
 
 ## How it works
 
@@ -86,8 +89,8 @@ every photo got slow, sad songs. The mood is now relative to 200 typical outfits
 IndexedDB, so there is no account and no server copy to leak.
 
 **Write the blind test's rules before the first counted vote.** The songs, the closing time and the way
-votes are counted were fixed first, and the result stays hidden until voting closes.
-[docs/blind-test.md](docs/blind-test.md) lists every change made since.
+votes are counted were fixed first, and the result stayed hidden until voting closed.
+[docs/blind-test.md](docs/blind-test.md) lists every change made on the way.
 
 ## Train and test the models
 

@@ -1,0 +1,239 @@
+{
+  "voters": 24,
+  "votes": 115,
+  "matched_chosen": 58,
+  "share": 0.504,
+  "interval_95": [
+    0.415,
+    0.593
+  ],
+  "by_outfit": {
+    "black-suit": {
+      "shown": 12,
+      "matched_chosen": 7
+    },
+    "blue-tennis": {
+      "shown": 11,
+      "matched_chosen": 3
+    },
+    "denim-jordans": {
+      "shown": 12,
+      "matched_chosen": 3
+    },
+    "houndstooth-set": {
+      "shown": 10,
+      "matched_chosen": 5
+    },
+    "jordans-red-bag": {
+      "shown": 12,
+      "matched_chosen": 6
+    },
+    "pink-coat": {
+      "shown": 15,
+      "matched_chosen": 11
+    },
+    "red-track-jacket": {
+      "shown": 12,
+      "matched_chosen": 6
+    },
+    "sage-tank": {
+      "shown": 12,
+      "matched_chosen": 4
+    },
+    "varsity-jacket": {
+      "shown": 11,
+      "matched_chosen": 6
+    },
+    "white-jacket": {
+      "shown": 8,
+      "matched_chosen": 7
+    }
+  },
+  "by_genre": {
+    "Ambient": {
+      "shown": 25,
+      "matched_chosen": 8
+    },
+    "Electronic": {
+      "shown": 19,
+      "matched_chosen": 11
+    },
+    "Hip-hop": {
+      "shown": 16,
+      "matched_chosen": 7
+    },
+    "Pop": {
+      "shown": 26,
+      "matched_chosen": 17
+    },
+    "Rock": {
+      "shown": 29,
+      "matched_chosen": 15
+    }
+  },
+  "ballots": [
+    {
+      "3-denim-jordans-3": false,
+      "3-red-track-jacket-3": true,
+      "3-sage-tank-3": true,
+      "3-varsity-jacket-3": false,
+      "3-houndstooth-set-3": false
+    },
+    {
+      "3-houndstooth-set-1": false,
+      "3-red-track-jacket-2": false,
+      "3-blue-tennis-1": false,
+      "3-black-suit-2": true,
+      "3-pink-coat-3": true
+    },
+    {
+      "3-black-suit-2": false,
+      "3-jordans-red-bag-3": true,
+      "3-sage-tank-2": false,
+      "3-pink-coat-3": true,
+      "3-white-jacket-1": true
+    },
+    {
+      "3-black-suit-3": true,
+      "3-red-track-jacket-3": true,
+      "3-denim-jordans-3": false,
+      "3-pink-coat-2": true,
+      "3-blue-tennis-1": true
+    },
+    {
+      "3-denim-jordans-3": false,
+      "3-sage-tank-1": false,
+      "3-red-track-jacket-2": false,
+      "3-varsity-jacket-2": true,
+      "3-jordans-red-bag-1": false
+    },
+    {
+      "3-black-suit-2": false,
+      "3-houndstooth-set-2": false,
+      "3-red-track-jacket-3": true,
+      "3-white-jacket-3": true,
+      "3-sage-tank-2": false
+    },
+    {
+      "3-red-track-jacket-1": false,
+      "3-blue-tennis-1": true,
+      "3-varsity-jacket-3": false,
+      "3-houndstooth-set-2": true,
+      "3-pink-coat-1": true
+    },
+    {
+      "3-black-suit-1": true,
+      "3-red-track-jacket-3": true,
+      "3-blue-tennis-1": true,
+      "3-pink-coat-2": true,
+      "3-jordans-red-bag-2": false
+    },
+    {
+      "3-red-track-jacket-1": false,
+      "3-denim-jordans-1": true,
+      "3-varsity-jacket-1": true,
+      "3-sage-tank-3": true,
+      "3-black-suit-3": true
+    },
+    {
+      "3-denim-jordans-3": false,
+      "3-jordans-red-bag-1": false,
+      "3-houndstooth-set-3": true,
+      "3-blue-tennis-3": false,
+      "3-varsity-jacket-1": true
+    },
+    {
+      "3-black-suit-1": false,
+      "3-jordans-red-bag-3": true,
+      "3-denim-jordans-1": false,
+      "3-sage-tank-3": false,
+      "3-white-jacket-1": false
+    },
+    {
+      "3-houndstooth-set-2": true,
+      "3-jordans-red-bag-1": false,
+      "3-pink-coat-1": true,
+      "3-sage-tank-1": true,
+      "3-blue-tennis-3": false
+    },
+    {
+      "3-sage-tank-2": false,
+      "3-black-suit-1": false,
+      "3-red-track-jacket-3": true,
+      "3-pink-coat-3": false,
+      "3-blue-tennis-3": false
+    },
+    {
+      "3-sage-tank-2": false,
+      "3-jordans-red-bag-3": true
+    },
+    {
+      "3-pink-coat-3": true,
+      "3-blue-tennis-2": false,
+      "3-varsity-jacket-3": false
+    },
+    {
+      "3-black-suit-1": false,
+      "3-jordans-red-bag-2": true,
+      "3-houndstooth-set-1": true,
+      "3-denim-jordans-3": true,
+      "3-varsity-jacket-1": false
+    },
+    {
+      "3-denim-jordans-1": false,
+      "3-sage-tank-2": false,
+      "3-varsity-jacket-2": true,
+      "3-pink-coat-2": true,
+      "3-red-track-jacket-2": false
+    },
+    {
+      "3-sage-tank-3": false,
+      "3-houndstooth-set-1": false,
+      "3-white-jacket-3": true,
+      "3-pink-coat-3": true,
+      "3-denim-jordans-3": true
+    },
+    {
+      "3-denim-jordans-3": false,
+      "3-jordans-red-bag-2": false,
+      "3-sage-tank-2": true,
+      "3-pink-coat-3": false,
+      "3-white-jacket-3": true
+    },
+    {
+      "3-black-suit-1": true,
+      "3-pink-coat-1": false,
+      "3-red-track-jacket-2": false,
+      "3-blue-tennis-3": false,
+      "3-denim-jordans-1": false
+    },
+    {
+      "3-varsity-jacket-1": true,
+      "3-black-suit-2": true,
+      "3-pink-coat-3": false,
+      "3-white-jacket-3": true,
+      "3-jordans-red-bag-2": true
+    },
+    {
+      "3-white-jacket-1": true,
+      "3-varsity-jacket-1": true,
+      "3-pink-coat-2": true,
+      "3-blue-tennis-3": false,
+      "3-houndstooth-set-2": true
+    },
+    {
+      "3-red-track-jacket-2": true,
+      "3-jordans-red-bag-3": true,
+      "3-varsity-jacket-3": false,
+      "3-pink-coat-1": true,
+      "3-white-jacket-3": true
+    },
+    {
+      "3-jordans-red-bag-3": false,
+      "3-black-suit-3": true,
+      "3-blue-tennis-3": false,
+      "3-denim-jordans-2": false,
+      "3-houndstooth-set-2": false
+    }
+  ]
+}

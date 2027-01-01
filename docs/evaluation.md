@@ -105,11 +105,11 @@ is not used.
 
 | Photo requests, 8 clients | Commit | Requests per second | Median | 95th percentile |
 | --- | --- | --- | --- | --- |
-| First version, 1 process | `c4ee267` | 10.7 | 743 ms | 822 ms |
-| Faster color code, 1 process | `868ab44` | 22.3 | 357 ms | 391 ms |
-| Faster color code, 4 processes | `868ab44` | 57.2 | 133 ms | 255 ms |
-| With the accessory model, 4 processes | `0cec542` | 39.7 | 147 ms | 407 ms |
-| With the light correction, 4 processes (current) | `77ca3a9` | **36.7** | 219 ms | 290 ms |
+| First version, 1 process | `1d3d7cc` | 10.7 | 743 ms | 822 ms |
+| Faster color code, 1 process | `2a53dba` | 22.3 | 357 ms | 391 ms |
+| Faster color code, 4 processes | `2a53dba` | 57.2 | 133 ms | 255 ms |
+| With the accessory model, 4 processes | `d4d50c6` | 39.7 | 147 ms | 407 ms |
+| With the light correction, 4 processes (current) | `c8df3c7` | **36.7** | 219 ms | 290 ms |
 
 The four versions ran in turn on the same machine, three times, with no failed request. Each number
 is the middle one of three. The current version ranged from 35.2 to 38.6. A run ten minutes earlier
@@ -155,7 +155,9 @@ measured and was not built.
 
 ## Do the songs suit the outfit?
 
-[not measured] until the blind test closes. The design is in [blind-test.md](blind-test.md).
+Not measurably. In a blind test, 24 people picked the matched song over a random one of the same genre
+in 58 of 115 rounds: 50.4%, 95% interval 41.5 to 59.3%. The design and the full result are in
+[blind-test.md](blind-test.md).
 
-What is uncertain: the color weights come from a 1994 study of color patches, not clothes. The
+Possible reasons: the color weights come from a 1994 study of color patches, not clothes. The
 positions of the music tags were placed by hand. Mood tags are coarse, so many songs tie.

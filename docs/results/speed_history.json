@@ -4,7 +4,7 @@
     {
       "version": "first version",
       "round": 1,
-      "commit": "c4ee267",
+      "commit": "1d3d7cc",
       "workers": 1,
       "model_threads": 1,
       "requests": 128,
@@ -16,7 +16,7 @@
     {
       "version": "faster color code",
       "round": 1,
-      "commit": "868ab44",
+      "commit": "2a53dba",
       "workers": 1,
       "model_threads": 1,
       "requests": 250,
@@ -28,7 +28,7 @@
     {
       "version": "faster color code",
       "round": 1,
-      "commit": "868ab44",
+      "commit": "2a53dba",
       "workers": 4,
       "model_threads": 1,
       "requests": 642,
@@ -40,7 +40,7 @@
     {
       "version": "accessory model added",
       "round": 1,
-      "commit": "0cec542",
+      "commit": "d4d50c6",
       "workers": 4,
       "model_threads": 1,
       "requests": 502,
@@ -52,7 +52,7 @@
     {
       "version": "light correction added",
       "round": 1,
-      "commit": "77ca3a9",
+      "commit": "c8df3c7",
       "workers": 1,
       "model_threads": 1,
       "requests": 198,
@@ -64,7 +64,7 @@
     {
       "version": "light correction added",
       "round": 1,
-      "commit": "77ca3a9",
+      "commit": "c8df3c7",
       "workers": 4,
       "model_threads": 1,
       "requests": 463,
@@ -76,7 +76,7 @@
     {
       "version": "first version",
       "round": 2,
-      "commit": "c4ee267",
+      "commit": "1d3d7cc",
       "workers": 1,
       "model_threads": 1,
       "requests": 126,
@@ -88,7 +88,7 @@
     {
       "version": "faster color code",
       "round": 2,
-      "commit": "868ab44",
+      "commit": "2a53dba",
       "workers": 1,
       "model_threads": 1,
       "requests": 268,
@@ -100,7 +100,7 @@
     {
       "version": "faster color code",
       "round": 2,
-      "commit": "868ab44",
+      "commit": "2a53dba",
       "workers": 4,
       "model_threads": 1,
       "requests": 687,
@@ -112,7 +112,7 @@
     {
       "version": "accessory model added",
       "round": 2,
-      "commit": "0cec542",
+      "commit": "d4d50c6",
       "workers": 4,
       "model_threads": 1,
       "requests": 444,
@@ -124,7 +124,7 @@
     {
       "version": "light correction added",
       "round": 2,
-      "commit": "77ca3a9",
+      "commit": "c8df3c7",
       "workers": 1,
       "model_threads": 1,
       "requests": 197,
@@ -136,7 +136,7 @@
     {
       "version": "light correction added",
       "round": 2,
-      "commit": "77ca3a9",
+      "commit": "c8df3c7",
       "workers": 4,
       "model_threads": 1,
       "requests": 423,
@@ -148,7 +148,7 @@
     {
       "version": "first version",
       "round": 3,
-      "commit": "c4ee267",
+      "commit": "1d3d7cc",
       "workers": 1,
       "model_threads": 1,
       "requests": 134,
@@ -160,7 +160,7 @@
     {
       "version": "faster color code",
       "round": 3,
-      "commit": "868ab44",
+      "commit": "2a53dba",
       "workers": 1,
       "model_threads": 1,
       "requests": 271,
@@ -172,7 +172,7 @@
     {
       "version": "faster color code",
       "round": 3,
-      "commit": "868ab44",
+      "commit": "2a53dba",
       "workers": 4,
       "model_threads": 1,
       "requests": 686,
@@ -184,7 +184,7 @@
     {
       "version": "accessory model added",
       "round": 3,
-      "commit": "0cec542",
+      "commit": "d4d50c6",
       "workers": 4,
       "model_threads": 1,
       "requests": 476,
@@ -196,7 +196,7 @@
     {
       "version": "light correction added",
       "round": 3,
-      "commit": "77ca3a9",
+      "commit": "c8df3c7",
       "workers": 1,
       "model_threads": 1,
       "requests": 196,
@@ -208,7 +208,7 @@
     {
       "version": "light correction added",
       "round": 3,
-      "commit": "77ca3a9",
+      "commit": "c8df3c7",
       "workers": 4,
       "model_threads": 1,
       "requests": 440,
