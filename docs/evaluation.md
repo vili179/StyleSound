@@ -155,7 +155,9 @@ measured and was not built.
 
 ## Do the songs suit the outfit?
 
-[not measured] until the blind test closes. The design is in [blind-test.md](blind-test.md).
+Not measurably. In a blind test, 24 people picked the matched song over a random one of the same genre
+in 58 of 115 rounds: 50.4%, 95% interval 41.5 to 59.3%. The design and the full result are in
+[blind-test.md](blind-test.md).
 
-What is uncertain: the color weights come from a 1994 study of color patches, not clothes. The
+Possible reasons: the color weights come from a 1994 study of color patches, not clothes. The
 positions of the music tags were placed by hand. Mood tags are coarse, so many songs tie.

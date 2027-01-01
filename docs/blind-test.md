@@ -9,6 +9,27 @@ outfit more often than a random song from the same genre?
 
 If the matching adds nothing, the matched song is picked half the time.
 
+## Result
+
+**No measurable preference.** 24 people voted in 115 rounds and picked the matched song in 58 of them.
+That is 50.4%, with a 95% interval of 41.5 to 59.3%. The rule below asks for the whole interval to be
+above 50%, and it is not.
+
+The test rules out a large effect in either direction. It cannot tell a small one from none: a true
+share of 55% would fit these votes too.
+
+The test covers the last step, from colors to a song. Two parts of that step were weak from the start. The positions of the music tags were
+placed by hand, and the color weights come from a study of color patches, not clothes. This test does
+not show which of them is at fault, or whether color says much about a song at all.
+
+The matched share ran from 3 of 12 to 7 of 8 between outfits and from 8 of 25 to 17 of 26 between
+genres. Spreads this wide come up often by chance alone (in 13% and 26% of
+simulated tests), so they are not a finding.
+
+`src/stylesound/study_result.json` holds every counted ballot without voter ids, and
+`python scripts/study_report.py` works the numbers out again from it. 22 people finished all five
+rounds, one stopped after three and one after two.
+
 ## What a voter sees
 
 1. A link that opens on a phone. No name, no login.
@@ -71,6 +92,7 @@ by hand afterwards. The result is in `src/stylesound/study.json`.
   about them.
 - It tests songs by independent artists. The well-known songs in the app got their mood tags in
   a different way and are not covered.
+- One voter said that A and B sounded very alike in one round. That vote counts like the others.
 - There is no "neither" button. A voter who likes neither song still picks one, so the result says
   which song fits better, not that either one fits well.
 
