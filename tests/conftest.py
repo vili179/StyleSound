@@ -1,5 +1,6 @@
 import os
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -8,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from stylesound import study
 from stylesound.api import create_app
 from stylesound.mood import tags_mood
 from stylesound.songs import create_schema
@@ -30,6 +32,12 @@ TRACKS = [
     (11, "Jo", ["happy", "sad"], ["Latin"]),
     (12, "Kim", ["dream"], ["Latin"]),
 ]
+
+
+@pytest.fixture(autouse=True)
+def voting_is_open(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real test is over, so votes cast now would otherwise not count."""
+    monkeypatch.setattr(study, "CLOSES", datetime.now(UTC) + timedelta(hours=1))
 
 
 @pytest.fixture
